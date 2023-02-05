@@ -1,0 +1,24 @@
+se trata de poner el rif del cliente, un montoo global, la cantidad de giros, dividir el total entre los giros, cada giro se genera redondeando al siguiente numero, es decir, da 83.4 entonces se lleva a 84, y el ultimo giro seria por la diferencia q queda luego de redondear
+cada giro va en una linea
+se debe estimar la fecha de vencimiento de cada giro, mensual pero solo los dias 5 o 20
+tambien hay q colocar el numero de factura
+entonces insertar en notas1, el numero de factura, notas2, la cantidad de giros, notas3 el total de la deuda
+en monto, cada uno de los giros
+en saldo, cada uno de los giros
+en montoneto el total de la deuda menos lo q resta cada giro
+en NUMEROD 1 de 6, 2 de 6 y asi si fuese el caso de 6 giros
+en document es similar, solo q antes se coloca el numero de la factura,  luego la palabra giro numero 1 de 6...
+las fechas todas igual, es la fecha de emision y la fechav es la de vencimiento, q seria esa q esta casada con 5 o 20 de cada mes....
+este 5 o 20, debe ser considerando q haya pasado minimo un mes desde la emision
+por ejemplo se hace hoy, esta primero el 5, es decir venceria los 5
+los otros son valores fijos
+tipocxc=60
+codesta=PCAGUTI
+codusua=001
+te voy a compartir una bd
+q esta en sql 2016
+Tiene una logica mas o menos para el manejo de las fechas
+si, digo yo, seria sumar 30 dias, y si esta primero el 5 o el 20 lo toma
+crees q se pueda hacer hoy?
+yo le  deje wakanda alla.. descargada
+ok
