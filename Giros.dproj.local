@@ -8,9 +8,13 @@
     <Transaction>2022/09/06 21:13:39.000.628,=C:\Users\srbor\Documents\Embarcadero\Studio\Projects\Unit1.pas</Transaction>
     <Transaction>2022/09/06 21:49:56.000.693,=C:\Users\srbor\Documents\Embarcadero\Studio\Projects\Unit1.pas</Transaction>
     <Transaction>2022/09/17 17:22:37.000.080,=C:\Users\srbor\Documents\Embarcadero\Studio\Projects\Unit1.pas</Transaction>
-    <Transaction>2023/02/04 09:50:52.345,=C:\Users\srbor\Documents\Embarcadero\Studio\Projects\Unit1.pas</Transaction>
-    <Transaction>2023/02/04 18:25:05.332,D:\Desarrollo\Codigos\Delphi\Giros_Saint\uPrincipal.dfm=C:\Users\srbor\Documents\Embarcadero\Studio\Projects\Unit1.dfm</Transaction>
-    <Transaction>2023/02/04 18:25:05.332,D:\Desarrollo\Codigos\Delphi\Giros_Saint\uPrincipal.pas=C:\Users\srbor\Documents\Embarcadero\Studio\Projects\Unit1.pas</Transaction>
-    <Transaction>2023/02/04 18:25:28.542,D:\Desarrollo\Codigos\Delphi\Giros_Saint\Giros.dproj=C:\Users\srbor\Documents\Embarcadero\Studio\Projects\Project1.dproj</Transaction>
+    <Transaction>2023/02/04 09:50:52.000.345,=C:\Users\srbor\Documents\Embarcadero\Studio\Projects\Unit1.pas</Transaction>
+    <Transaction>2023/02/04 18:25:05.000.332,C:\Users\srbor\Documents\Embarcadero\Studio\Projects\Unit1.dfm=D:\Desarrollo\Codigos\Delphi\Giros_Saint\uPrincipal.dfm</Transaction>
+    <Transaction>2023/02/04 18:25:05.000.332,C:\Users\srbor\Documents\Embarcadero\Studio\Projects\Unit1.pas=D:\Desarrollo\Codigos\Delphi\Giros_Saint\uPrincipal.pas</Transaction>
+    <Transaction>2023/02/04 18:25:28.000.542,C:\Users\srbor\Documents\Embarcadero\Studio\Projects\Project1.dproj=D:\Desarrollo\Codigos\Delphi\Giros_Saint\Giros.dproj</Transaction>
+    <Transaction>2023/02/05 07:03:35.491,=D:\Desarrollo\Codigos\Delphi\comunes\Codigo\UComun.pas</Transaction>
+    <Transaction>2023/02/05 07:03:35.560,=D:\Desarrollo\Codigos\Delphi\comunes\Codigo\UConfiguradorDB.pas</Transaction>
+    <Transaction>2023/02/05 07:07:29.665,=D:\Desarrollo\Codigos\Delphi\Giros_Saint\Unit1.pas</Transaction>
+    <Transaction>2023/02/05 07:43:47.476,D:\Desarrollo\Codigos\Delphi\Giros_Saint\uClases.pas=D:\Desarrollo\Codigos\Delphi\Giros_Saint\Unit1.pas</Transaction>
   </Transactions>
 </BorlandProject>

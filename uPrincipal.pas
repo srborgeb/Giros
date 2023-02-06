@@ -4,14 +4,47 @@ interface
 
 uses
   Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
-  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls;
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.WinXCtrls,
+  Vcl.ComCtrls, Data.DB, Data.Win.ADODB, Vcl.Samples.Spin, DBGridEhGrouping,
+  ToolCtrlsEh, DBGridEhToolCtrls, DynVarsEh, EhLibVCL, GridsEh, DBAxisGridsEh,
+  DBGridEh;
 
 type
   TfrmPrincipal = class(TForm)
-    txtRif: TEdit;
+    QueryFunciones: TADOQuery;
+    gbCliente: TGroupBox;
+    txtRif: TSearchBox;
+    txtNombrecliente: TEdit;
+    Label1: TLabel;
+    Label2: TLabel;
+    gbFactura: TGroupBox;
+    txtFactura: TEdit;
+    Label3: TLabel;
+    spinGiros: TSpinEdit;
+    dtpVencimiento: TDateTimePicker;
+    txtMonto: TEdit;
+    txtMontoCuota: TEdit;
+    Label4: TLabel;
+    Label5: TLabel;
+    Label6: TLabel;
+    Label7: TLabel;
+    Grid: TDBGridEh;
+    Button1: TButton;
+    lblGiroInvalido: TLabel;
 
     function fxExisteCliente(Codigo: string): Boolean;
     function fxNombreCliente(Codigo: string): String;
+
+    procedure txtMontoKeyPress(Sender: TObject; var Key: Char);
+    procedure FormCreate(Sender: TObject);
+    procedure InicializarVariables;
+    procedure txtMontoExit(Sender: TObject);
+    procedure FormShow(Sender: TObject);
+    procedure txtRifChange(Sender: TObject);
+    procedure CalcularCuotas;
+    procedure txtMontoCuotaChange(Sender: TObject);
+    procedure spinGirosChange(Sender: TObject);
+    procedure txtMontoChange(Sender: TObject);
 
   private
     { Private declarations }
@@ -20,17 +53,145 @@ type
   end;
 
 var
-  frmPrincipal: TfrmPrincipal;
+  frmPrincipal          : TfrmPrincipal;
+  strConexionPrincipal  : string;
+  bClienteEncontrado    : Boolean;
+  bEsCuotaValida        : Boolean;
 
 implementation
 
-{$R *.dfm}
+  uses UComun, UConfiguradorDB, uClases;
 
-function tfrmprincipal.fxExisteCliente(Codigo: string)
+{$R *.dfm}
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.FormCreate(Sender: TObject);
+begin
+  CentrarFormulario(frmPrincipal);
+
+  ObtenerDatosPC();
+
+  InicializarVariables;
+end;
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.FormShow(Sender: TObject);
+begin
+  strConexionPrincipal := LeerXML_BD;
+end;
+//------------------------------------------------------------------------------
+function tfrmprincipal.fxExisteCliente(Codigo: string): Boolean;
 var
   SQL : string;
 begin
   SQL := 'SELECT * FROM SACLIE WHERE CodClie = :Codigo';
+  QueryFunciones.ConnectionString := strConexionPrincipal;
+  QueryFunciones.Close;
+  QueryFunciones.SQL.Clear;
+  QueryFunciones.SQL.Text := SQL;
+  QueryFunciones.Parameters.ParamByName('Codigo').Value := Codigo;
+  QueryFunciones.Open;
+  Result := (QueryFunciones.RecordCount <> 0);
+  QueryFunciones.Close;
 end;
+//------------------------------------------------------------------------------
+function tfrmprincipal.fxNombreCliente(Codigo: string): String;
+var
+  SQL : string;
+begin
+  SQL := 'SELECT Descrip FROM SACLIE WHERE CodClie = :Codigo';
+  QueryFunciones.ConnectionString := strConexionPrincipal;
+  QueryFunciones.Close;
+  QueryFunciones.SQL.Clear;
+  QueryFunciones.SQL.Text := SQL;
+  QueryFunciones.Parameters.ParamByName('Codigo').Value := Codigo;
+  QueryFunciones.Open;
+  Result := (QueryFunciones.FieldByName('Descrip').Value);
+  QueryFunciones.Close;
+end;
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.txtMontoChange(Sender: TObject);
+begin
+  CalcularCuotas;
+end;
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.txtMontoCuotaChange(Sender: TObject);
+begin
+  txtMontoCuota.Text := FormatearNumero2d(txtMontoCuota.Text);
+end;
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.txtMontoExit(Sender: TObject);
+begin
+  txtMonto.Text := FormatearNumero2d(txtMonto.Text);
+end;
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.txtMontoKeyPress(Sender: TObject; var Key: Char);
+begin
+  key := SoloDecimalEnCaja(txtMonto,Key);
+end;
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.txtRifChange(Sender: TObject);
+begin
+  bClienteEncontrado := fxExisteCliente(txtRif.Text);
+  if bClienteEncontrado then
+    txtNombrecliente.Text := fxNombreCliente(txtRif.Text)
+    else
+      txtNombrecliente.Text := EmptyStr;
+  gbFactura.Enabled := bClienteEncontrado;
+end;
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.InicializarVariables;
+begin
+  txtRif.Text := EmptyStr;
+  txtNombrecliente.text := EmptyStr;
+  txtNombrecliente.Enabled := False;
+  gbFactura.Enabled := False;
+  txtFactura.Text := EmptyStr;
+  txtMonto.Text := FormatearNumero2d('0');
+  txtMontoCuota.Text := FormatearNumero2d('0');
+  txtMontoCuota.Enabled := False;
+  spinGiros.Text := '1';
+  dtpVencimiento.DateTime := Now;
+  dtpVencimiento.Enabled := False;
+  lblGiroInvalido.Caption := 'Cuota Invalida';
+  lblGiroInvalido.Visible := False;
+end;
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.spinGirosChange(Sender: TObject);
+begin
+  if Length(spinGiros.Text) = 0 then spinGiros.Text := '1';
 
+  CalcularCuotas;
+end;
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.CalcularCuotas;
+Var
+  dMonto      : Double;
+  iGiros      : integer;
+  dMontoCuota : Double;
+  iSobrante   : Integer;
+begin
+  if Length(txtMonto.Text) = 0 then Abort;
+
+  dMonto := StrToFloat(txtMonto.Text);
+  iGiros := strtoint(spinGiros.Text);
+  dMontoCuota := dMonto/iGiros;
+  iSobrante := (trunc(dMonto) mod  iGiros);
+
+  bEsCuotaValida := (iSobrante = 0);
+
+  lblGiroInvalido.Visible := bEsCuotaValida;
+
+  if bEsCuotaValida then
+  begin
+    lblGiroInvalido.Visible := False;
+  end
+    else
+    begin
+      lblGiroInvalido.Visible := True;
+    end;
+
+  txtMontoCuota.Text := FloatToStr(dMontoCuota);
+
+
+end;
+//------------------------------------------------------------------------------
 end.

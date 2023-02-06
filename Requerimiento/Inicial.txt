@@ -22,3 +22,19 @@ si, digo yo, seria sumar 30 dias, y si esta primero el 5 o el 20 lo toma
 crees q se pueda hacer hoy?
 yo le  deje wakanda alla.. descargada
 ok
+
+//Consulta
+Rif
+Nombre
+
+//Entrada
+Fecha Vencimiento
+
+numero factura
+Monto
+Saldo
+Monto Neto
+NumeroD
+TipoCXC
+CodEsta
+CodUsua
