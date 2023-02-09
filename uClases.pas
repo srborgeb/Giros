@@ -3,7 +3,7 @@ unit uClases;
 interface
 
 type
-  tGiros = Class
+  rGiros = record
     Rif               : string;
     FechaVencimiento  : TDateTime;
     FechaEmision      : TDateTime;
@@ -12,7 +12,6 @@ type
     Monto             : Double;
     Saldo             : Double;
     MontoNeto         : Double;
-  public
     const TipoCXC     = 60;
     const CodEsta     = 'PCAGUIT';
     const CodUsua     = '001';

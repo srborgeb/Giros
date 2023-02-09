@@ -28,8 +28,8 @@ object frmPrincipal: TfrmPrincipal
     Font.Charset = DEFAULT_CHARSET
     Font.Color = clWindowText
     Font.Height = -27
-    Font.Name = 'Tahoma'
-    Font.Style = []
+    Font.Name = 'Segoe UI'
+    Font.Style = [fsBold]
     ParentFont = False
   end
   object gbCliente: TGroupBox
@@ -105,11 +105,11 @@ object frmPrincipal: TfrmPrincipal
       Caption = 'Cuotas:'
     end
     object Label6: TLabel
-      Left = 547
+      Left = 491
       Top = 27
-      Width = 79
+      Width = 63
       Height = 13
-      Caption = 'Fecha Estimada:'
+      Caption = 'Fecha Inicial:'
     end
     object Label7: TLabel
       Left = 736
@@ -135,11 +135,11 @@ object frmPrincipal: TfrmPrincipal
       MaxValue = 999
       MinValue = 1
       TabOrder = 1
-      Value = 0
+      Value = 1
       OnChange = spinGirosChange
     end
     object dtpVencimiento: TDateTimePicker
-      Left = 632
+      Left = 560
       Top = 24
       Width = 81
       Height = 21

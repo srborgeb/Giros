@@ -7,7 +7,7 @@ uses
   Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.WinXCtrls,
   Vcl.ComCtrls, Data.DB, Data.Win.ADODB, Vcl.Samples.Spin, DBGridEhGrouping,
   ToolCtrlsEh, DBGridEhToolCtrls, DynVarsEh, EhLibVCL, GridsEh, DBAxisGridsEh,
-  DBGridEh;
+  DBGridEh, Math;
 
 type
   TfrmPrincipal = class(TForm)
@@ -167,13 +167,28 @@ Var
   dMonto      : Double;
   iGiros      : integer;
   dMontoCuota : Double;
+  dMontoResta : double;
+  iCantCuotas : integer;
   iSobrante   : Integer;
+  aGiros      : array of rGiros;
 begin
   if Length(txtMonto.Text) = 0 then Abort;
 
   dMonto := StrToFloat(txtMonto.Text);
   iGiros := strtoint(spinGiros.Text);
-  dMontoCuota := dMonto/iGiros;
+
+  dMontoCuota := Ceil(dMonto/iGiros);
+  SetLength(aGiros,1);
+
+  dMontoResta := dMonto;
+  iGiros := 0;
+  while dMontoCuota < dMontoResta do
+  begin
+    dMontoResta := dMontoResta - dMontoCuota;
+    iGiros := iGiros + 1;
+  end;
+
+
   iSobrante := (trunc(dMonto) mod  iGiros);
 
   bEsCuotaValida := (iSobrante = 0);
