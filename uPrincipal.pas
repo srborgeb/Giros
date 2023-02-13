@@ -34,6 +34,7 @@ type
 
     function fxExisteCliente(Codigo: string): Boolean;
     function fxNombreCliente(Codigo: string): String;
+    function CalcularFecha(Fecha: TDate): TDate;
 
     procedure txtMontoKeyPress(Sender: TObject; var Key: Char);
     procedure FormCreate(Sender: TObject);
@@ -171,6 +172,7 @@ Var
   iCantCuotas : integer;
   iSobrante   : Integer;
   aGiros      : array of rGiros;
+  UltimaFecha : TDate;
 begin
   if Length(txtMonto.Text) = 0 then Abort;
 
@@ -180,12 +182,16 @@ begin
   dMontoCuota := Ceil(dMonto/iGiros);
   SetLength(aGiros,1);
 
+  UltimaFecha := dtpVencimiento.Date;
   dMontoResta := dMonto;
   iGiros := 0;
   while dMontoCuota < dMontoResta do
   begin
     dMontoResta := dMontoResta - dMontoCuota;
     iGiros := iGiros + 1;
+    aGiros[iGiros-1].Rif := txtRif.Text;
+    UltimaFecha := CalcularFecha(UltimaFecha);
+
   end;
 
 
@@ -209,4 +215,20 @@ begin
 
 end;
 //------------------------------------------------------------------------------
+function TfrmPrincipal.CalcularFecha(Fecha: TDate);
+Var
+  Dia1  : Integer;
+  Dia2  : Integer;
+  iAno  : Word;
+  iMes  : Word;
+  iDia  : Word;
+begin
+  Dia1 := 5;
+  Dia2 := 20;
+  DecodeDate(Fecha, iAno, iMes, iDia);
+  if iDia <= Dia1 then
+  begin
+
+  end;
+end;
 end.

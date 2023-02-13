@@ -5,8 +5,7 @@ interface
 type
   rGiros = record
     Rif               : string;
-    FechaVencimiento  : TDateTime;
-    FechaEmision      : TDateTime;
+    FechaCuota        : TDateTime;
     NumeroD           : string;
     NumeroFactura     : string;
     Monto             : Double;
