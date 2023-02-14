@@ -215,7 +215,7 @@ begin
 
 end;
 //------------------------------------------------------------------------------
-function TfrmPrincipal.CalcularFecha(Fecha: TDate);
+function TfrmPrincipal.CalcularFecha(Fecha: TDate): TDate;
 Var
   Dia1  : Integer;
   Dia2  : Integer;
@@ -226,9 +226,26 @@ begin
   Dia1 := 5;
   Dia2 := 20;
   DecodeDate(Fecha, iAno, iMes, iDia);
-  if iDia <= Dia1 then
+  if (iDia <= Dia1) and (iDia > Dia2) then
   begin
-
+    if iDia > Dia2 then
+    begin
+      IncMonth(Fecha, 1);
+    end;
   end;
+  DecodeDate(Fecha, iAno, iMes, iDia);
+
+  if (iDia <= Dia1) and (iDia > Dia2) then
+  begin
+    iDia := Dia1;
+    Fecha := EncodeDate(iAno,iMes,iDia);
+  end
+    else
+    begin
+      iDia := Dia2;
+      Fecha := EncodeDate(iAno,iMes,iDia);
+    end;
+
+  Result := Fecha;
 end;
 end.
