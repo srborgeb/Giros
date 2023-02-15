@@ -111,7 +111,7 @@ end;
 //------------------------------------------------------------------------------
 procedure TfrmPrincipal.txtMontoChange(Sender: TObject);
 begin
-  CalcularCuotas;
+//  CalcularCuotas;
 end;
 //------------------------------------------------------------------------------
 procedure TfrmPrincipal.txtMontoCuotaChange(Sender: TObject);
@@ -122,6 +122,7 @@ end;
 procedure TfrmPrincipal.txtMontoExit(Sender: TObject);
 begin
   txtMonto.Text := FormatearNumero2d(txtMonto.Text);
+  CalcularCuotas;
 end;
 //------------------------------------------------------------------------------
 procedure TfrmPrincipal.txtMontoKeyPress(Sender: TObject; var Key: Char);
@@ -180,22 +181,26 @@ begin
   iGiros := strtoint(spinGiros.Text);
 
   dMontoCuota := Ceil(dMonto/iGiros);
-  SetLength(aGiros,1);
 
   UltimaFecha := dtpVencimiento.Date;
   dMontoResta := dMonto;
   iGiros := 0;
   while dMontoCuota < dMontoResta do
   begin
+    SetLength(aGiros,1);
     dMontoResta := dMontoResta - dMontoCuota;
     iGiros := iGiros + 1;
-    aGiros[iGiros-1].Rif := txtRif.Text;
     UltimaFecha := CalcularFecha(UltimaFecha);
-
+    aGiros[iGiros-1].Rif := txtRif.Text;
+    aGiros[iGiros-1].FechaCuota := UltimaFecha;
+    aGiros[iGiros-1].NumeroFactura := txtFactura.Text;
+    aGiros[iGiros-1].NumeroD := '';
+    aGiros[iGiros-1].Monto := dMontoCuota;
+    aGiros[iGiros-1].Saldo := dMontoResta;
+    aGiros[iGiros-1].MontoNeto := dMonto;
   end;
 
-
-  iSobrante := (trunc(dMonto) mod  iGiros);
+  iSobrante := 0; //(trunc(dMonto) mod  iGiros);
 
   bEsCuotaValida := (iSobrante = 0);
 
