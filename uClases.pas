@@ -5,7 +5,7 @@ interface
 type
   rGiros = record
     Rif               : string;
-    FechaCuota        : TDateTime;
+    FechaCuota        : TDate;
     NumeroD           : string;
     NumeroFactura     : string;
     Monto             : Double;

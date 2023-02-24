@@ -134,7 +134,7 @@ object frmPrincipal: TfrmPrincipal
       MaxLength = 3
       MaxValue = 999
       MinValue = 1
-      TabOrder = 1
+      TabOrder = 2
       Value = 1
       OnChange = spinGirosChange
     end
@@ -145,14 +145,15 @@ object frmPrincipal: TfrmPrincipal
       Height = 21
       Date = 44962.351485775460000000
       Time = 44962.351485775460000000
-      TabOrder = 2
+      TabOrder = 3
+      OnChange = dtpVencimientoChange
     end
     object txtMonto: TEdit
       Left = 265
       Top = 24
       Width = 87
       Height = 21
-      TabOrder = 3
+      TabOrder = 1
       OnChange = txtMontoChange
       OnExit = txtMontoExit
       OnKeyPress = txtMontoKeyPress
@@ -171,22 +172,99 @@ object frmPrincipal: TfrmPrincipal
     Top = 151
     Width = 893
     Height = 298
+    DataSource = DS
     DynProps = <>
     TabOrder = 3
+    Columns = <
+      item
+        CellButtons = <>
+        DynProps = <>
+        EditButtons = <>
+        Footers = <>
+      end
+      item
+        CellButtons = <>
+        DynProps = <>
+        EditButtons = <>
+        Footers = <>
+      end
+      item
+        CellButtons = <>
+        DynProps = <>
+        EditButtons = <>
+        Footers = <>
+      end
+      item
+        CellButtons = <>
+        DynProps = <>
+        EditButtons = <>
+        Footers = <>
+      end
+      item
+        CellButtons = <>
+        DynProps = <>
+        EditButtons = <>
+        Footers = <>
+      end
+      item
+        CellButtons = <>
+        DynProps = <>
+        EditButtons = <>
+        Footers = <>
+      end
+      item
+        CellButtons = <>
+        DynProps = <>
+        EditButtons = <>
+        Footers = <>
+      end
+      item
+        CellButtons = <>
+        DynProps = <>
+        EditButtons = <>
+        Footers = <>
+      end
+      item
+        CellButtons = <>
+        DynProps = <>
+        EditButtons = <>
+        Footers = <>
+      end
+      item
+        CellButtons = <>
+        DynProps = <>
+        EditButtons = <>
+        Footers = <>
+      end>
     object RowDetailData: TRowDetailPanelControlEh
     end
   end
-  object Button1: TButton
+  object btnGuardar: TButton
     Left = 756
     Top = 455
     Width = 145
     Height = 42
-    Caption = 'Button1'
+    Caption = 'Guardar'
     TabOrder = 4
+    OnClick = btnGuardarClick
   end
   object QueryFunciones: TADOQuery
     Parameters = <>
     Left = 328
     Top = 232
+  end
+  object DS: TDataSource
+    DataSet = tData
+    Left = 720
+    Top = 328
+  end
+  object tData: TADOTable
+    Left = 760
+    Top = 328
+  end
+  object QueryGiros: TADOQuery
+    Parameters = <>
+    Left = 640
+    Top = 328
   end
 end
