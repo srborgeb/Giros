@@ -292,10 +292,8 @@ for I := 0 to Length(aGiros)-1 do
     QueryGiros.Parameters.ParamByName('FechaT').Value :=  Now;
     QueryGiros.Parameters.ParamByName('FechaR').Value :=  Now;
     QueryGiros.ExecSQL;
-
-
   End;
-  InicializarVariables;
+  ShowMessage('Se ha insertado correctamente la informacion.');
   Application.Terminate;
 end;
 //------------------------------------------------------------------------------
@@ -315,6 +313,8 @@ Var
 begin
   Tabla := '##_' + GenerarCadenaAleatoria(6);
   if Length(txtMonto.Text) = 0 then Abort;
+  if Length(spinGiros.Text) = 0 then Abort;
+  if spinGiros.Text = '0' then Abort;
 
   SQL := 'CREATE TABLE ' + Tabla + ' ([Rif] [VARCHAR](60) NOT NULL, ' +
                                      '[Fecha] [DATE] NOT NULL, ' +
@@ -331,13 +331,14 @@ begin
   QueryGiros.SQL.Clear;
   QueryGiros.SQL.Text := SQL;
   QueryGiros.ExecSQL;
-  dMonto := StrToFloat(txtMonto.Text);
+  dMonto := StrToFloat(StringReplace(txtMonto.Text, SeparadorMiles, '', [rfReplaceAll, rfIgnoreCase]));
   iGiros := strtoint(spinGiros.Text);
   Grid.StartLoadingStatus('Recalculando Cuotas');
   tData.Active := False;
   //Grid.RowCount := iGiros;
 
   dMontoCuota := Ceil(dMonto/iGiros);
+  txtMontoCuota.Text := FloatToStr(dMontoCuota);
   SetLength(aGiros,0);
 
   UltimaFecha := dtpVencimiento.Date;
@@ -422,7 +423,7 @@ begin
 
   DecodeDate(Fecha, iAno, iMes, iDia);
 
-  if (iDia <= Dia1) or (iDia > Dia2) then
+  if (iDia >= Dia1) AND (iDia < Dia2) then
   begin
     iDia := Dia2;
     Fecha := EncodeDate(iAno,iMes,iDia);

@@ -123,6 +123,7 @@ object frmPrincipal: TfrmPrincipal
       Top = 24
       Width = 137
       Height = 21
+      MaxLength = 20
       TabOrder = 0
     end
     object spinGiros: TSpinEdit

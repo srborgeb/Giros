@@ -6,6 +6,7 @@
 # Node artifact files
 node_modules/
 dist/
+*Debug/*
 
 # Compiled Java class files
 *.class
@@ -37,7 +38,6 @@ Thumbs.db
 
 # Applications
 *.app
-*.exe
 *.war
 
 # Large media files
