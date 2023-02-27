@@ -270,9 +270,10 @@ for I := 0 to Length(aGiros)-1 do
   Begin
     SQL := 'INSERT INTO SAACXC (CodSucu, CodClie, FechaV, NumeroD, NumeroF, Monto,' +
                                     ' Saldo, MontoNeto, TipoCXC, CodEsta, CodUsua, FechaI, FechaE, ' +
-                                    ' FechaT, FechaR) ' +
+                                    ' FechaT, FechaR, Notas1, Notas2, Notas3) ' +
            'VALUES (:CodSucu, :Rif, :FechaV, :NumeroD, :NumeroF, :Monto, :Saldo, :MontoNeto, ' +
-                   ':TipoCXC, :CodEsta, :CodUsua, :FechaI, :FechaE, :FechaT, :FechaR)';
+                   ':TipoCXC, :CodEsta, :CodUsua, :FechaI, :FechaE, :FechaT, :FechaR, ' +
+                    ':Notas1, :Notas2, :Notas3)' ;
     QueryGiros.SQL.Clear;
     QueryGiros.SQL.Text := SQL;
     QueryGiros.Parameters.ParamByName('CodSucu').Value := '00000';
@@ -282,8 +283,8 @@ for I := 0 to Length(aGiros)-1 do
     QueryGiros.Parameters.ParamByName('NumeroD').Value := aGiros[I].NumeroD + IntToStr(Length(aGiros));
     QueryGiros.Parameters.ParamByName('NumeroF').Value := aGiros[I].NumeroFactura ;
     QueryGiros.Parameters.ParamByName('Monto').Value := aGiros[I].Monto ;
-    QueryGiros.Parameters.ParamByName('Saldo').Value := aGiros[I].Saldo ;
-    QueryGiros.Parameters.ParamByName('MontoNeto').Value := aGiros[I].MontoNeto ;
+    QueryGiros.Parameters.ParamByName('Saldo').Value := aGiros[I].Monto ;
+    QueryGiros.Parameters.ParamByName('MontoNeto').Value := aGiros[I].Saldo ;
     QueryGiros.Parameters.ParamByName('TipoCXC').Value := aGiros[I].TipoCXC ;
     QueryGiros.Parameters.ParamByName('CodEsta').Value := aGiros[I].CodEsta ;
     QueryGiros.Parameters.ParamByName('CodUsua').Value := aGiros[I].CodUsua ;
@@ -291,6 +292,9 @@ for I := 0 to Length(aGiros)-1 do
     QueryGiros.Parameters.ParamByName('FechaE').Value :=  Now;
     QueryGiros.Parameters.ParamByName('FechaT').Value :=  Now;
     QueryGiros.Parameters.ParamByName('FechaR').Value :=  Now;
+    QueryGiros.Parameters.ParamByName('Notas1').Value :=  aGiros[I].NumeroFactura;
+    QueryGiros.Parameters.ParamByName('Notas2').Value :=  IntToStr(Length(aGiros));
+    QueryGiros.Parameters.ParamByName('Notas3').Value :=  aGiros[I].Monto ;
     QueryGiros.ExecSQL;
   End;
   ShowMessage('Se ha insertado correctamente la informacion.');
