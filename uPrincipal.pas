@@ -420,6 +420,34 @@ begin
   Dia2 := 20;
   DecodeDate(Fecha, iAno, iMes, iDia);
 
+  if (iDia >= Dia2) or (iDia = Dia1) then
+  begin
+    Fecha := IncMonth(Fecha, 1);
+  end;
+
+  DecodeDate(Fecha, iAno, iMes, iDia);
+
+  if (iDia > Dia1) AND (iDia < Dia2) then
+    iDia := Dia2;
+
+  if (iDia < Dia1) OR (iDia > Dia2) then
+    iDia := Dia1;
+
+  Fecha := EncodeDate(iAno, iMes, iDia);
+
+  Result := Fecha;
+{
+Var
+  Dia1  : Integer;
+  Dia2  : Integer;
+  iAno  : Word;
+  iMes  : Word;
+  iDia  : Word;
+begin
+  Dia1 := 5;
+  Dia2 := 20;
+  DecodeDate(Fecha, iAno, iMes, iDia);
+
   if iDia >= Dia2 then
   begin
     Fecha := IncMonth(Fecha, 1);
@@ -439,6 +467,7 @@ begin
     end;
 
   Result := Fecha;
+  }
 end;
 //------------------------------------------------------------------------------
 procedure TfrmPrincipal.dtpVencimientoChange(Sender: TObject);
