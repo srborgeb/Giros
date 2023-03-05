@@ -1,10 +1,10 @@
 object frmPrincipal: TfrmPrincipal
   Left = 0
   Top = 0
-  BorderStyle = bsSizeToolWin
+  BorderStyle = bsToolWindow
   Caption = 'Calculo de Giros '
-  ClientHeight = 502
-  ClientWidth = 909
+  ClientHeight = 540
+  ClientWidth = 908
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
@@ -20,7 +20,7 @@ object frmPrincipal: TfrmPrincipal
   TextHeight = 13
   object lblGiroInvalido: TLabel
     Left = 136
-    Top = 461
+    Top = 497
     Width = 218
     Height = 33
     AutoSize = False
@@ -80,7 +80,7 @@ object frmPrincipal: TfrmPrincipal
     Left = 8
     Top = 79
     Width = 893
-    Height = 65
+    Height = 96
     Caption = 'Datos de factura/Giros'
     TabOrder = 2
     object Label3: TLabel
@@ -91,32 +91,39 @@ object frmPrincipal: TfrmPrincipal
       Caption = 'Numero:'
     end
     object Label4: TLabel
-      Left = 225
-      Top = 27
+      Left = 17
+      Top = 63
       Width = 34
       Height = 13
       Caption = 'Monto:'
     end
     object Label5: TLabel
-      Left = 369
-      Top = 27
+      Left = 281
+      Top = 63
       Width = 38
       Height = 13
       Caption = 'Cuotas:'
     end
     object Label6: TLabel
-      Left = 491
-      Top = 27
+      Left = 465
+      Top = 63
       Width = 63
       Height = 13
       Caption = 'Fecha Inicial:'
     end
     object Label7: TLabel
-      Left = 736
-      Top = 27
+      Left = 728
+      Top = 63
       Width = 50
       Height = 13
       Caption = 'Valor Giro:'
+    end
+    object Label8: TLabel
+      Left = 785
+      Top = 27
+      Width = 43
+      Height = 13
+      Caption = 'CodOper'
     end
     object txtFactura: TEdit
       Left = 64
@@ -127,52 +134,61 @@ object frmPrincipal: TfrmPrincipal
       TabOrder = 0
     end
     object spinGiros: TSpinEdit
-      Left = 413
-      Top = 24
-      Width = 65
+      Left = 328
+      Top = 60
+      Width = 45
       Height = 22
       AutoSize = False
       MaxLength = 3
       MaxValue = 999
       MinValue = 1
-      TabOrder = 2
+      TabOrder = 3
       Value = 1
       OnChange = spinGirosChange
     end
     object dtpVencimiento: TDateTimePicker
-      Left = 560
-      Top = 24
+      Left = 534
+      Top = 60
       Width = 81
       Height = 21
       Date = 44962.351485775460000000
       Time = 44962.351485775460000000
-      TabOrder = 3
+      TabOrder = 4
       OnChange = dtpVencimientoChange
     end
     object txtMonto: TEdit
-      Left = 265
-      Top = 24
+      Left = 64
+      Top = 60
       Width = 87
       Height = 21
-      TabOrder = 1
-      OnChange = txtMontoChange
+      TabOrder = 2
       OnExit = txtMontoExit
       OnKeyPress = txtMontoKeyPress
     end
     object txtMontoCuota: TEdit
-      Left = 792
-      Top = 24
+      Left = 784
+      Top = 60
       Width = 81
       Height = 21
-      TabOrder = 4
+      TabOrder = 5
       OnChange = txtMontoCuotaChange
+      OnExit = txtMontoCuotaExit
+      OnKeyPress = txtMontoCuotaKeyPress
+    end
+    object txtCodOper: TEdit
+      Left = 832
+      Top = 24
+      Width = 33
+      Height = 21
+      MaxLength = 1
+      TabOrder = 1
     end
   end
   object Grid: TDBGridEh
     Left = 8
-    Top = 151
+    Top = 181
     Width = 893
-    Height = 298
+    Height = 304
     DataSource = DS
     DynProps = <>
     TabOrder = 3
@@ -242,7 +258,7 @@ object frmPrincipal: TfrmPrincipal
   end
   object btnGuardar: TButton
     Left = 756
-    Top = 455
+    Top = 491
     Width = 145
     Height = 42
     Caption = 'Guardar'
@@ -252,20 +268,20 @@ object frmPrincipal: TfrmPrincipal
   object QueryFunciones: TADOQuery
     Parameters = <>
     Left = 328
-    Top = 232
+    Top = 268
   end
   object DS: TDataSource
     DataSet = tData
     Left = 720
-    Top = 328
+    Top = 364
   end
   object tData: TADOTable
     Left = 760
-    Top = 328
+    Top = 364
   end
   object QueryGiros: TADOQuery
     Parameters = <>
     Left = 640
-    Top = 328
+    Top = 364
   end
 end

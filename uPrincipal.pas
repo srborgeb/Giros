@@ -34,6 +34,8 @@ type
     DS: TDataSource;
     tData: TADOTable;
     QueryGiros: TADOQuery;
+    txtCodOper: TEdit;
+    Label8: TLabel;
 
     function fxExisteCliente(Codigo: string): Boolean;
     function fxNombreCliente(Codigo: string): String;
@@ -46,12 +48,17 @@ type
     procedure FormShow(Sender: TObject);
     procedure txtRifChange(Sender: TObject);
     procedure CalcularCuotas;
-    procedure txtMontoCuotaChange(Sender: TObject);
     procedure spinGirosChange(Sender: TObject);
-    procedure txtMontoChange(Sender: TObject);
+
     procedure dtpVencimientoChange(Sender: TObject);
     procedure InicializarDataSet(Pos: Integer);
     procedure btnGuardarClick(Sender: TObject);
+    procedure txtMontoCuotaExit(Sender: TObject);
+
+    procedure CalcularMontoCuota;
+    procedure txtMontoCuotaChange(Sender: TObject);
+    procedure txtMontoCuotaKeyPress(Sender: TObject; var Key: Char);
+
 
   private
     { Private declarations }
@@ -65,6 +72,10 @@ var
   bClienteEncontrado    : Boolean;
   bEsCuotaValida        : Boolean;
   aGiros                : array of rGiros;
+  dMonto                : Double;
+  iGiros                : integer;
+  dMontoCuota           : Double;
+  dMontoResta           : double;
 
 implementation
 
@@ -77,13 +88,12 @@ begin
   CentrarFormulario(frmPrincipal);
 
   ObtenerDatosPC();
-
-  InicializarVariables;
 end;
 //------------------------------------------------------------------------------
 procedure TfrmPrincipal.FormShow(Sender: TObject);
 begin
   strConexionPrincipal := LeerXML_BD;
+  InicializarVariables;
 end;
 //------------------------------------------------------------------------------
 function tfrmprincipal.fxExisteCliente(Codigo: string): Boolean;
@@ -116,20 +126,30 @@ begin
   QueryFunciones.Close;
 end;
 //------------------------------------------------------------------------------
-procedure TfrmPrincipal.txtMontoChange(Sender: TObject);
-begin
-//  CalcularCuotas;
-end;
-//------------------------------------------------------------------------------
 procedure TfrmPrincipal.txtMontoCuotaChange(Sender: TObject);
 begin
+  dMontoCuota := StrToFloat(StringReplace(txtMontoCuota.Text, SeparadorMiles, '', [rfReplaceAll, rfIgnoreCase]));;
+  CalcularMontoCuota;
+end;
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.txtMontoCuotaExit(Sender: TObject);
+begin
+  dMontoCuota := StrToFloat(StringReplace(txtMonto.Text, SeparadorMiles, '', [rfReplaceAll, rfIgnoreCase]));;
   txtMontoCuota.Text := FormatearNumero2d(txtMontoCuota.Text);
+end;
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.txtMontoCuotaKeyPress(Sender: TObject; var Key: Char);
+begin
+  key := SoloDecimalEnCaja(txtMontoCuota,Key);
 end;
 //------------------------------------------------------------------------------
 procedure TfrmPrincipal.txtMontoExit(Sender: TObject);
 begin
   txtMonto.Text := FormatearNumero2d(txtMonto.Text);
-  CalcularCuotas;
+  iGiros := StrToInt(StringReplace(spinGiros.Text, SeparadorMiles, '', [rfReplaceAll, rfIgnoreCase]));
+  dMontoCuota := Ceil(dMonto/iGiros);
+  txtMontoCuota.Text := FormatearNumero2d(FloatToStr(dMontoCuota));
+  CalcularMontoCuota;
 end;
 //------------------------------------------------------------------------------
 procedure TfrmPrincipal.txtMontoKeyPress(Sender: TObject; var Key: Char);
@@ -149,20 +169,23 @@ end;
 //------------------------------------------------------------------------------
 procedure TfrmPrincipal.InicializarVariables;
 begin
+  QueryGiros.ConnectionString := strConexionPrincipal;
+  tData.ConnectionString := strConexionPrincipal;
   txtRif.Text := EmptyStr;
   txtNombrecliente.text := EmptyStr;
   txtNombrecliente.Enabled := False;
   gbFactura.Enabled := False;
   txtFactura.Text := EmptyStr;
   txtMonto.Text := FormatearNumero2d('0');
+  txtMonto.Alignment := taRightJustify;
   txtMontoCuota.Text := FormatearNumero2d('0');
-  txtMontoCuota.Enabled := False;
+  txtMontoCuota.Alignment := taRightJustify;
+  txtCodOper.text := EmptyStr;
   spinGiros.Text := '1';
   dtpVencimiento.DateTime := Now;
   dtpVencimiento.Enabled := True;
   lblGiroInvalido.Caption := 'Cuota Invalida';
   lblGiroInvalido.Visible := False;
-
 
   Grid.Columns[0].Title.Caption := 'Rif';
   Grid.Columns[0].FieldName := 'Rif';
@@ -257,8 +280,10 @@ end;
 procedure TfrmPrincipal.spinGirosChange(Sender: TObject);
 begin
   if Length(spinGiros.Text) = 0 then spinGiros.Text := '1';
-
-  CalcularCuotas;
+  txtMonto.Text := FormatearNumero2d(txtMonto.Text);
+  iGiros := StrToInt(StringReplace(spinGiros.Text, SeparadorMiles, '', [rfReplaceAll, rfIgnoreCase]));
+  dMontoCuota := Ceil(dMonto/iGiros);
+  txtMontoCuota.Text := FormatearNumero2d(FloatToStr(dMontoCuota));
 end;
 //------------------------------------------------------------------------------
 procedure TfrmPrincipal.btnGuardarClick(Sender: TObject);
@@ -266,14 +291,26 @@ var
   SQL : string;
   I   : Integer;
 begin
+if Trim(txtFactura.Text) = EmptyStr then
+begin
+  txtFactura.SetFocus;
+  ShowMessage('Debe ingresar un numero de documento');
+  Abort;
+end;
+if trim(txtCodOper.Text) = EmptyStr then
+begin
+  txtCodOper.SetFocus;
+  ShowMessage('Debe indicar un codigo de operador');
+  Abort;
+end;
 for I := 0 to Length(aGiros)-1 do
   Begin
     SQL := 'INSERT INTO SAACXC (CodSucu, CodClie, FechaV, NumeroD, NumeroF, Monto,' +
-                                    ' Saldo, MontoNeto, TipoCXC, CodEsta, CodUsua, FechaI, FechaE, ' +
-                                    ' FechaT, FechaR, Notas1, Notas2, Notas3) ' +
+                              ' Saldo, MontoNeto, TipoCXC, CodEsta, CodUsua, FechaI, FechaE, ' +
+                              ' FechaT, FechaR, Notas1, Notas2, Notas3, CodOper, Document) ' +
            'VALUES (:CodSucu, :Rif, :FechaV, :NumeroD, :NumeroF, :Monto, :Saldo, :MontoNeto, ' +
                    ':TipoCXC, :CodEsta, :CodUsua, :FechaI, :FechaE, :FechaT, :FechaR, ' +
-                    ':Notas1, :Notas2, :Notas3)' ;
+                   ':Notas1, :Notas2, :Notas3, :CodOper, :Document)' ;
     QueryGiros.SQL.Clear;
     QueryGiros.SQL.Text := SQL;
     QueryGiros.Parameters.ParamByName('CodSucu').Value := '00000';
@@ -295,6 +332,8 @@ for I := 0 to Length(aGiros)-1 do
     QueryGiros.Parameters.ParamByName('Notas1').Value :=  aGiros[I].NumeroFactura;
     QueryGiros.Parameters.ParamByName('Notas2').Value :=  IntToStr(Length(aGiros));
     QueryGiros.Parameters.ParamByName('Notas3').Value :=  aGiros[I].Monto ;
+    QueryGiros.Parameters.ParamByName('CodOper').Value := aGiros[I].CodOper;
+    QueryGiros.Parameters.ParamByName('Document').Value := aGiros[I].NumeroFactura + ' ' + aGiros[I].NumeroD + IntToStr(Length(aGiros));
     QueryGiros.ExecSQL;
   End;
   ShowMessage('Se ha insertado correctamente la informacion.');
@@ -303,10 +342,6 @@ end;
 //------------------------------------------------------------------------------
 procedure TfrmPrincipal.CalcularCuotas;
 Var
-  dMonto      : Double;
-  iGiros      : integer;
-  dMontoCuota : Double;
-  dMontoResta : double;
   iCantCuotas : integer;
   iSobrante   : Integer;
   UltimaFecha : TDate;
@@ -315,10 +350,10 @@ Var
   I           : Integer;
 
 begin
+  if dMontoCuota = 0 then
+    Abort;
+
   Tabla := '##_' + GenerarCadenaAleatoria(6);
-  if Length(txtMonto.Text) = 0 then Abort;
-  if Length(spinGiros.Text) = 0 then Abort;
-  if spinGiros.Text = '0' then Abort;
 
   SQL := 'CREATE TABLE ' + Tabla + ' ([Rif] [VARCHAR](60) NOT NULL, ' +
                                      '[Fecha] [DATE] NOT NULL, ' +
@@ -331,23 +366,20 @@ begin
                                      '[CodEsta] [VARCHAR](60) NOT NULL, ' +
                                      '[CodUsua] [VARCHAR](60) NOT NULL ' +
                                      ') ON [PRIMARY]';
-  QueryGiros.ConnectionString := strConexionPrincipal;
+
   QueryGiros.SQL.Clear;
   QueryGiros.SQL.Text := SQL;
   QueryGiros.ExecSQL;
-  dMonto := StrToFloat(StringReplace(txtMonto.Text, SeparadorMiles, '', [rfReplaceAll, rfIgnoreCase]));
-  iGiros := strtoint(spinGiros.Text);
+
   Grid.StartLoadingStatus('Recalculando Cuotas');
   tData.Active := False;
-  //Grid.RowCount := iGiros;
 
-  dMontoCuota := Ceil(dMonto/iGiros);
-  txtMontoCuota.Text := FloatToStr(dMontoCuota);
   SetLength(aGiros,0);
+  dMontoResta := dMonto;
 
   UltimaFecha := dtpVencimiento.Date;
-  dMontoResta := dMonto;
   iGiros := 0;
+
   while dMontoCuota <= dMontoResta do
   begin
     SetLength(aGiros, length(aGiros)+1);
@@ -361,6 +393,7 @@ begin
     aGiros[iGiros-1].Monto := dMontoCuota;
     aGiros[iGiros-1].Saldo := dMontoResta;
     aGiros[iGiros-1].MontoNeto := dMonto;
+    aGiros[iGiros-1].CodOper := txtCodOper.Text;
   end;
 
   if dMontoResta > 0 then
@@ -375,6 +408,7 @@ begin
     aGiros[iGiros-1].Monto := dMontoResta;
     aGiros[iGiros-1].Saldo := 0;
     aGiros[iGiros-1].MontoNeto := dMonto;
+    aGiros[iGiros-1].CodOper := txtCodOper.Text;
   end;
 
   for I := 0 to iGiros-1 do
@@ -399,7 +433,6 @@ begin
     QueryGiros.ExecSQL;
   End;
 
-  tData.ConnectionString := strConexionPrincipal;
   tData.TableName := Tabla;
   tData.Active := True;
   DS.DataSet := tData;
@@ -420,10 +453,10 @@ begin
   Dia2 := 20;
   DecodeDate(Fecha, iAno, iMes, iDia);
 
-  if (iDia >= Dia2) or (iDia = Dia1) then
-  begin
+  //if (iDia >= Dia2) or (iDia = Dia1) then
+ // begin
     Fecha := IncMonth(Fecha, 1);
-  end;
+  //end;
 
   DecodeDate(Fecha, iAno, iMes, iDia);
 
@@ -483,7 +516,7 @@ begin
     mtData.DisableControls;
     mtData.Insert;
     mtData.FieldByName('Rif').Value := aGiros[Pos].Rif;
-   mtData.FieldByName('CodUsua').Value := aGiros[Pos].CodUsua;
+    mtData.FieldByName('CodUsua').Value := aGiros[Pos].CodUsua;
     mtData.FieldByName('CodEsta').Value := aGiros[Pos].CodEsta;
     mtData.FieldByName('TipoCXC').Value := aGiros[Pos].TipoCXC;
     mtData.FieldByName('MontoNeto').Value := aGiros[Pos].MontoNeto;
@@ -496,14 +529,20 @@ begin
     mtData.FieldByName('Monto').Value := aGiros[Pos].Monto;
     mtData.FieldByName('Saldo').Value := aGiros[Pos].Saldo;
                                                                       }
-
-
-
-
-
-
-
-
     //mtData.Post;
 end;
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.CalcularMontoCuota;
+begin
+  if Length(txtMonto.Text) = 0 then Abort;
+  if Length(spinGiros.Text) = 0 then Abort;
+  if Length(txtMontoCuota.Text) = 0 then Abort;
+  if spinGiros.Text = '0' then Abort;
+  iGiros := strtoint(spinGiros.Text);
+  dMonto := StrToFloat(StringReplace(txtMonto.Text, SeparadorMiles, '', [rfReplaceAll, rfIgnoreCase]));
+
+  CalcularCuotas;
+end;
+//------------------------------------------------------------------------------
+
 end.

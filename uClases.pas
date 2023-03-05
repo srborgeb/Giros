@@ -8,6 +8,7 @@ type
     FechaCuota        : TDate;
     NumeroD           : string;
     NumeroFactura     : string;
+    CodOper           : string;
     Monto             : Double;
     Saldo             : Double;
     MontoNeto         : Double;
