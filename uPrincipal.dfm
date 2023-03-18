@@ -98,21 +98,21 @@ object frmPrincipal: TfrmPrincipal
       Caption = 'Monto:'
     end
     object Label5: TLabel
-      Left = 281
+      Left = 241
       Top = 63
       Width = 38
       Height = 13
       Caption = 'Cuotas:'
     end
     object Label6: TLabel
-      Left = 465
+      Left = 417
       Top = 63
       Width = 63
       Height = 13
       Caption = 'Fecha Inicial:'
     end
     object Label7: TLabel
-      Left = 728
+      Left = 656
       Top = 63
       Width = 50
       Height = 13
@@ -134,7 +134,7 @@ object frmPrincipal: TfrmPrincipal
       TabOrder = 0
     end
     object spinGiros: TSpinEdit
-      Left = 328
+      Left = 285
       Top = 60
       Width = 45
       Height = 22
@@ -147,7 +147,7 @@ object frmPrincipal: TfrmPrincipal
       OnChange = spinGirosChange
     end
     object dtpVencimiento: TDateTimePicker
-      Left = 534
+      Left = 486
       Top = 60
       Width = 81
       Height = 21
@@ -166,7 +166,7 @@ object frmPrincipal: TfrmPrincipal
       OnKeyPress = txtMontoKeyPress
     end
     object txtMontoCuota: TEdit
-      Left = 784
+      Left = 712
       Top = 60
       Width = 81
       Height = 21
@@ -182,6 +182,15 @@ object frmPrincipal: TfrmPrincipal
       Height = 21
       MaxLength = 1
       TabOrder = 1
+    end
+    object btnCalcular: TBitBtn
+      Left = 807
+      Top = 60
+      Width = 75
+      Height = 21
+      Caption = 'Calcular'
+      TabOrder = 6
+      OnClick = btnCalcularClick
     end
   end
   object Grid: TDBGridEh

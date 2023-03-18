@@ -7,7 +7,7 @@ uses
   Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.WinXCtrls,
   Vcl.ComCtrls, Data.DB, Data.Win.ADODB, Vcl.Samples.Spin, DBGridEhGrouping,
   ToolCtrlsEh, DBGridEhToolCtrls, DynVarsEh, EhLibVCL, GridsEh, DBAxisGridsEh,
-  DBGridEh, Math,uClases, MemTableDataEh, MemTableEh;
+  DBGridEh, Math,uClases, MemTableDataEh, MemTableEh, Vcl.Buttons;
 
 type
   TfrmPrincipal = class(TForm)
@@ -36,6 +36,7 @@ type
     QueryGiros: TADOQuery;
     txtCodOper: TEdit;
     Label8: TLabel;
+    btnCalcular: TBitBtn;
 
     function fxExisteCliente(Codigo: string): Boolean;
     function fxNombreCliente(Codigo: string): String;
@@ -58,6 +59,7 @@ type
     procedure CalcularMontoCuota;
     procedure txtMontoCuotaChange(Sender: TObject);
     procedure txtMontoCuotaKeyPress(Sender: TObject; var Key: Char);
+    procedure btnCalcularClick(Sender: TObject);
 
 
   private
@@ -128,8 +130,7 @@ end;
 //------------------------------------------------------------------------------
 procedure TfrmPrincipal.txtMontoCuotaChange(Sender: TObject);
 begin
-  dMontoCuota := StrToFloat(StringReplace(txtMontoCuota.Text, SeparadorMiles, '', [rfReplaceAll, rfIgnoreCase]));;
-  CalcularMontoCuota;
+  dMontoCuota := StrToFloat(StringReplace(txtMontoCuota.Text, SeparadorMiles, '', [rfReplaceAll, rfIgnoreCase]));
 end;
 //------------------------------------------------------------------------------
 procedure TfrmPrincipal.txtMontoCuotaExit(Sender: TObject);
@@ -286,6 +287,12 @@ begin
   txtMontoCuota.Text := FormatearNumero2d(FloatToStr(dMontoCuota));
 end;
 //------------------------------------------------------------------------------
+procedure TfrmPrincipal.btnCalcularClick(Sender: TObject);
+begin
+  dMontoCuota := StrToFloat(StringReplace(txtMontoCuota.Text, SeparadorMiles, '', [rfReplaceAll, rfIgnoreCase]));
+  CalcularMontoCuota;
+end;
+//------------------------------------------------------------------------------
 procedure TfrmPrincipal.btnGuardarClick(Sender: TObject);
 var
   SQL : string;
@@ -331,7 +338,7 @@ for I := 0 to Length(aGiros)-1 do
     QueryGiros.Parameters.ParamByName('FechaR').Value :=  Now;
     QueryGiros.Parameters.ParamByName('Notas1').Value :=  aGiros[I].NumeroFactura;
     QueryGiros.Parameters.ParamByName('Notas2').Value :=  IntToStr(Length(aGiros));
-    QueryGiros.Parameters.ParamByName('Notas3').Value :=  aGiros[I].Monto ;
+    QueryGiros.Parameters.ParamByName('Notas3').Value :=  aGiros[I].MontoNeto ;
     QueryGiros.Parameters.ParamByName('CodOper').Value := aGiros[I].CodOper;
     QueryGiros.Parameters.ParamByName('Document').Value := aGiros[I].NumeroFactura + ' ' + aGiros[I].NumeroD + IntToStr(Length(aGiros));
     QueryGiros.ExecSQL;
