@@ -7,7 +7,8 @@ uses
   UConfiguradorDB in '..\comunes\Codigo\UConfiguradorDB.pas' {FormConfiguradorDB},
   uClases in 'uClases.pas',
   Vcl.Themes,
-  Vcl.Styles;
+  Vcl.Styles,
+  uCatalogo in 'uCatalogo.pas' {frmCatalogo};
 
 {$R *.res}
 
@@ -18,5 +19,6 @@ begin
   TStyleManager.TrySetStyle('Metropolis UI Blue');
   Application.CreateForm(TfrmPrincipal, frmPrincipal);
   Application.CreateForm(TFormConfiguradorDB, FormConfiguradorDB);
+  Application.CreateForm(TfrmCatalogo, frmCatalogo);
   Application.Run;
 end.

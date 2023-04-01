@@ -17,6 +17,14 @@ type
     const CodUsua     = '001';
   End;
 
+  cEncabezadoGiros  = Class
+    ID                : Integer;
+    CodCLie           : string;
+    CodSucu           : string;
+    Fecha             : TDate;
+    FechaV            : TDate;
+  End;
+
 implementation
 
 end.

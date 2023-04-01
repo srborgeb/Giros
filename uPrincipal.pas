@@ -7,7 +7,8 @@ uses
   Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.WinXCtrls,
   Vcl.ComCtrls, Data.DB, Data.Win.ADODB, Vcl.Samples.Spin, DBGridEhGrouping,
   ToolCtrlsEh, DBGridEhToolCtrls, DynVarsEh, EhLibVCL, GridsEh, DBAxisGridsEh,
-  DBGridEh, Math,uClases, MemTableDataEh, MemTableEh, Vcl.Buttons;
+  DBGridEh, Math,uClases, MemTableDataEh, MemTableEh, Vcl.Buttons, frxClass,
+  frxDBSet;
 
 type
   TfrmPrincipal = class(TForm)
@@ -37,6 +38,7 @@ type
     txtCodOper: TEdit;
     Label8: TLabel;
     btnCalcular: TBitBtn;
+    btnImprimir: TButton;
 
     function fxExisteCliente(Codigo: string): Boolean;
     function fxNombreCliente(Codigo: string): String;
@@ -60,6 +62,7 @@ type
     procedure txtMontoCuotaChange(Sender: TObject);
     procedure txtMontoCuotaKeyPress(Sender: TObject; var Key: Char);
     procedure btnCalcularClick(Sender: TObject);
+    procedure btnImprimirClick(Sender: TObject);
 
 
   private
@@ -81,7 +84,7 @@ var
 
 implementation
 
-  uses UComun, UConfiguradorDB;
+  uses UComun, UConfiguradorDB, uCatalogo;
 
 {$R *.dfm}
 //------------------------------------------------------------------------------
@@ -304,12 +307,25 @@ begin
   ShowMessage('Debe ingresar un numero de documento');
   Abort;
 end;
+
 if trim(txtCodOper.Text) = EmptyStr then
 begin
   txtCodOper.SetFocus;
   ShowMessage('Debe indicar un codigo de operador');
   Abort;
 end;
+
+SQL := 'INSERT INTO dbo.ENCABEZADO_GIROS (Notas1, Fecha, Monto, IDCliente, FechaRegistro, CantidadGiros) ' +
+       'VALUES (:Notas1, :Fecha, :Monto, :IDCliente, GETDATE(), :CantidadGiros)';
+QueryGiros.SQL.Clear;
+QueryGiros.SQL.Text := SQL;
+QueryGiros.Parameters.ParamByName('Notas1').Value := aGiros[0].NumeroFactura;
+QueryGiros.Parameters.ParamByName('Fecha').Value := Now;
+QueryGiros.Parameters.ParamByName('Monto').Value := aGiros[0].MontoNeto;
+QueryGiros.Parameters.ParamByName('IDCliente').Value := aGiros[0].Rif;
+QueryGiros.Parameters.ParamByName('CantidadGiros').Value := Grid.RowCount;
+QueryGiros.ExecSQL;
+
 for I := 0 to Length(aGiros)-1 do
   Begin
     SQL := 'INSERT INTO SAACXC (CodSucu, CodClie, FechaV, NumeroD, NumeroF, Monto,' +
@@ -344,8 +360,15 @@ for I := 0 to Length(aGiros)-1 do
     QueryGiros.ExecSQL;
   End;
   ShowMessage('Se ha insertado correctamente la informacion.');
+
   Application.Terminate;
+
 end;
+procedure TfrmPrincipal.btnImprimirClick(Sender: TObject);
+begin
+  frmCatalogo.ShowModal;
+end;
+
 //------------------------------------------------------------------------------
 procedure TfrmPrincipal.CalcularCuotas;
 Var

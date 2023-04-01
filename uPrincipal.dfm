@@ -274,6 +274,15 @@ object frmPrincipal: TfrmPrincipal
     TabOrder = 4
     OnClick = btnGuardarClick
   end
+  object btnImprimir: TButton
+    Left = 523
+    Top = 491
+    Width = 145
+    Height = 42
+    Caption = 'Imprimir'
+    TabOrder = 5
+    OnClick = btnImprimirClick
+  end
   object QueryFunciones: TADOQuery
     Parameters = <>
     Left = 328
