@@ -1,4 +1,4 @@
-/****** Object:  Table [dbo].[ENCABEZADO_GIROS]    Script Date: 01/04/2023 12:31:33 p. m. ******/
+
 SET ANSI_NULLS ON
 GO
 
@@ -13,6 +13,9 @@ CREATE TABLE [dbo].[ENCABEZADO_GIROS](
 	[IDCliente] [VARCHAR](50) NOT NULL,
 	[FechaRegistro] [DATETIME] NOT NULL,
 	[CantidadGiros] [INT] NULL,
+	[Control] [VARCHAR](15) NULL,
+	[Tipo] [VARCHAR](1) NULL,
+	[Numero] [INT] NULL,
  CONSTRAINT [PK_ENCABEZADO_GIROS] PRIMARY KEY CLUSTERED 
 (
 	[ID] ASC

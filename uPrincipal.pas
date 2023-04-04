@@ -39,10 +39,13 @@ type
     Label8: TLabel;
     btnCalcular: TBitBtn;
     btnImprimir: TButton;
+    lstTipoCredito: TComboBox;
+    Label9: TLabel;
 
     function fxExisteCliente(Codigo: string): Boolean;
     function fxNombreCliente(Codigo: string): String;
     function CalcularFecha(Fecha: TDate): TDate;
+    function fxBuscarProximoNumero(Tipo: string): Integer;
 
     procedure txtMontoKeyPress(Sender: TObject; var Key: Char);
     procedure FormCreate(Sender: TObject);
@@ -298,35 +301,53 @@ end;
 //------------------------------------------------------------------------------
 procedure TfrmPrincipal.btnGuardarClick(Sender: TObject);
 var
-  SQL : string;
-  I   : Integer;
-begin
-if Trim(txtFactura.Text) = EmptyStr then
-begin
-  txtFactura.SetFocus;
-  ShowMessage('Debe ingresar un numero de documento');
-  Abort;
-end;
+  SQL     : string;
+  I       : Integer;
+  iAno    : Word;
+  iMes    : Word;
+  iDia    : Word;
+  Control : string;
+  iNumero : Integer;
+  sNumero : String;
 
-if trim(txtCodOper.Text) = EmptyStr then
 begin
-  txtCodOper.SetFocus;
-  ShowMessage('Debe indicar un codigo de operador');
-  Abort;
-end;
+  if Trim(txtFactura.Text) = EmptyStr then
+  begin
+    txtFactura.SetFocus;
+    ShowMessage('Debe ingresar un numero de documento');
+    Abort;
+  end;
 
-SQL := 'INSERT INTO dbo.ENCABEZADO_GIROS (Notas1, Fecha, Monto, IDCliente, FechaRegistro, CantidadGiros) ' +
-       'VALUES (:Notas1, :Fecha, :Monto, :IDCliente, GETDATE(), :CantidadGiros)';
-QueryGiros.SQL.Clear;
-QueryGiros.SQL.Text := SQL;
-QueryGiros.Parameters.ParamByName('Notas1').Value := aGiros[0].NumeroFactura;
-QueryGiros.Parameters.ParamByName('Fecha').Value := Now;
-QueryGiros.Parameters.ParamByName('Monto').Value := aGiros[0].MontoNeto;
-QueryGiros.Parameters.ParamByName('IDCliente').Value := aGiros[0].Rif;
-QueryGiros.Parameters.ParamByName('CantidadGiros').Value := Grid.RowCount;
-QueryGiros.ExecSQL;
+  if trim(txtCodOper.Text) = EmptyStr then
+  begin
+    txtCodOper.SetFocus;
+    ShowMessage('Debe indicar un codigo de operador');
+    Abort;
+  end;
 
-for I := 0 to Length(aGiros)-1 do
+  DecodeDate(Now, iAno, iMes, iDia);
+
+  iNumero := fxBuscarProximoNumero(lstTipoCredito.Text);
+  sNumero := Format('%.4D',[iNumero]);
+
+  Control := lstTipoCredito.Text+IntToStr(iAno)+Format('%.2D',[iMes])+'-'+sNumero;
+
+
+  SQL := 'INSERT INTO dbo.ENCABEZADO_GIROS (Notas1, Fecha, Monto, IDCliente, FechaRegistro, CantidadGiros, Control, Tipo, Numero) ' +
+         'VALUES (:Notas1, :Fecha, :Monto, :IDCliente, GETDATE(), :CantidadGiros, :Control, :Tipo, :Numero)';
+  QueryGiros.SQL.Clear;
+  QueryGiros.SQL.Text := SQL;
+  QueryGiros.Parameters.ParamByName('Notas1').Value := aGiros[0].NumeroFactura;
+  QueryGiros.Parameters.ParamByName('Fecha').Value := Now;
+  QueryGiros.Parameters.ParamByName('Monto').Value := aGiros[0].MontoNeto;
+  QueryGiros.Parameters.ParamByName('IDCliente').Value := aGiros[0].Rif;
+  QueryGiros.Parameters.ParamByName('CantidadGiros').Value := Grid.RowCount-1;
+  QueryGiros.Parameters.ParamByName('Control').Value := Control;
+  QueryGiros.Parameters.ParamByName('Tipo').Value := lstTipoCredito.Text;
+  QueryGiros.Parameters.ParamByName('Numero').Value := iNumero;
+  QueryGiros.ExecSQL;
+
+  for I := 0 to Length(aGiros)-1 do
   Begin
     SQL := 'INSERT INTO SAACXC (CodSucu, CodClie, FechaV, NumeroD, NumeroF, Monto,' +
                               ' Saldo, MontoNeto, TipoCXC, CodEsta, CodUsua, FechaI, FechaE, ' +
@@ -574,5 +595,27 @@ begin
   CalcularCuotas;
 end;
 //------------------------------------------------------------------------------
+function tfrmprincipal.fxBuscarProximoNumero(Tipo: string): Integer;
+var
+  SQL : String;
+  Numero : Integer;
+begin
+  Numero := 0;
+  SQL := 'SELECT ISNULL(MAX(Numero),0) AS Numero ' +
+         'FROM dbo.ENCABEZADO_GIROS ' +
+         'WHERE Tipo = :Tipo ' +
+         'AND MONTH(FechaRegistro) = MONTH(GETDATE()) AND YEAR(FechaRegistro) = YEAR(GETDATE())';
+  QueryFunciones.Close;
+  QueryFunciones.SQL.Clear;
+  QueryFunciones.SQL.Text := SQL;
+  QueryFunciones.Parameters.ParamByName('Tipo').Value := Tipo;
+  QueryFunciones.Open;
+  if not QueryFunciones.Eof then
+    Numero := QueryFunciones.FieldByName('Numero').Value;
+  QueryFunciones.Close;
 
+  Numero := Numero + 1;
+  Result := Numero;
+end;
+//------------------------------------------------------------------------------
 end.

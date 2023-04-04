@@ -100,7 +100,7 @@ object frmCatalogo: TfrmCatalogo
     PrintOptions.Printer = 'Microsoft Print to PDF'
     PrintOptions.PrintOnSheet = 0
     ReportOptions.CreateDate = 45000.861297743100000000
-    ReportOptions.LastChange = 45017.365761898150000000
+    ReportOptions.LastChange = 45020.291597986110000000
     ScriptLanguage = 'PascalScript'
     ScriptText.Strings = (
       'begin'
@@ -195,7 +195,7 @@ object frmCatalogo: TfrmCatalogo
         end
         object Line3: TfrxLineView
           Left = 30.236240000000000000
-          Top = 124.724490000000000000
+          Top = 124.724489999999900000
           Width = 162.519790000000000000
           Color = clBlack
           Diagonal = True
@@ -259,7 +259,7 @@ object frmCatalogo: TfrmCatalogo
         end
         object frxDBDataset1NombreCliente: TfrxMemoView
           Left = 109.606370000000000000
-          Top = 75.590600000000000000
+          Top = 75.590599999999990000
           Width = 400.630180000000000000
           Height = 18.897650000000000000
           DataField = 'NombreCliente'
@@ -276,7 +276,7 @@ object frmCatalogo: TfrmCatalogo
         end
         object frxDBDataset1Rif: TfrxMemoView
           Left = 109.606370000000000000
-          Top = 94.488250000000000000
+          Top = 94.488249999999990000
           Width = 400.630180000000000000
           Height = 18.897650000000000000
           DataField = 'Rif'
@@ -293,7 +293,7 @@ object frmCatalogo: TfrmCatalogo
         end
         object Memo4: TfrxMemoView
           Left = 15.118120000000000000
-          Top = 26.456710000000000000
+          Top = 26.456709999999990000
           Width = 676.535870000000000000
           Height = 45.354360000000000000
           Font.Charset = DEFAULT_CHARSET
@@ -308,26 +308,9 @@ object frmCatalogo: TfrmCatalogo
             'generada y aceptada a nombre de')
           ParentFont = False
         end
-        object frxDBDataset1NumeroDocumento: TfrxMemoView
-          Left = 109.606370000000000000
-          Top = 113.385900000000000000
-          Width = 400.630180000000000000
-          Height = 18.897650000000000000
-          DataField = 'NumeroDocumento'
-          DataSet = frxDBDataset1
-          DataSetName = 'frxDBDataset1'
-          Font.Charset = DEFAULT_CHARSET
-          Font.Color = clBlack
-          Font.Height = -13
-          Font.Name = 'Segoe UI'
-          Font.Style = []
-          Memo.UTF8W = (
-            '[frxDBDataset1."NumeroDocumento"]')
-          ParentFont = False
-        end
         object Memo6: TfrxMemoView
           Left = 15.118120000000000000
-          Top = 75.590600000000000000
+          Top = 75.590599999999990000
           Width = 79.370130000000000000
           Height = 18.897650000000000000
           Font.Charset = DEFAULT_CHARSET
@@ -341,7 +324,7 @@ object frmCatalogo: TfrmCatalogo
         end
         object Memo7: TfrxMemoView
           Left = 15.118120000000000000
-          Top = 94.488250000000000000
+          Top = 94.488249999999990000
           Width = 79.370130000000000000
           Height = 18.897650000000000000
           Font.Charset = DEFAULT_CHARSET
@@ -369,7 +352,7 @@ object frmCatalogo: TfrmCatalogo
         end
         object Memo9: TfrxMemoView
           Left = 94.488250000000000000
-          Top = 75.590600000000000000
+          Top = 75.590599999999990000
           Width = 7.559060000000000000
           Height = 18.897650000000000000
           Font.Charset = DEFAULT_CHARSET
@@ -383,7 +366,7 @@ object frmCatalogo: TfrmCatalogo
         end
         object Memo10: TfrxMemoView
           Left = 94.488250000000000000
-          Top = 94.488250000000000000
+          Top = 94.488249999999990000
           Width = 7.559060000000000000
           Height = 18.897650000000000000
           Font.Charset = DEFAULT_CHARSET
@@ -499,6 +482,23 @@ object frmCatalogo: TfrmCatalogo
           Width = 725.669760000000000000
           Color = clBlack
           Diagonal = True
+        end
+        object frxDBDataset1Control: TfrxMemoView
+          Left = 109.606370000000000000
+          Top = 113.385900000000000000
+          Width = 400.630180000000000000
+          Height = 18.897650000000000000
+          DataField = 'Control'
+          DataSet = frxDBDataset1
+          DataSetName = 'frxDBDataset1'
+          Font.Charset = DEFAULT_CHARSET
+          Font.Color = clBlack
+          Font.Height = -13
+          Font.Name = 'segoe UI'
+          Font.Style = []
+          Memo.UTF8W = (
+            '[frxDBDataset1."Control"]')
+          ParentFont = False
         end
       end
       object DetailData1: TfrxDetailData

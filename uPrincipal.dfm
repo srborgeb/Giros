@@ -125,6 +125,13 @@ object frmPrincipal: TfrmPrincipal
       Height = 13
       Caption = 'CodOper'
     end
+    object Label9: TLabel
+      Left = 417
+      Top = 27
+      Width = 62
+      Height = 13
+      Caption = 'Tipo Credito:'
+    end
     object txtFactura: TEdit
       Left = 64
       Top = 24
@@ -142,7 +149,7 @@ object frmPrincipal: TfrmPrincipal
       MaxLength = 3
       MaxValue = 999
       MinValue = 1
-      TabOrder = 3
+      TabOrder = 4
       Value = 1
       OnChange = spinGirosChange
     end
@@ -153,7 +160,7 @@ object frmPrincipal: TfrmPrincipal
       Height = 21
       Date = 44962.351485775460000000
       Time = 44962.351485775460000000
-      TabOrder = 4
+      TabOrder = 5
       OnChange = dtpVencimientoChange
     end
     object txtMonto: TEdit
@@ -161,7 +168,7 @@ object frmPrincipal: TfrmPrincipal
       Top = 60
       Width = 87
       Height = 21
-      TabOrder = 2
+      TabOrder = 3
       OnExit = txtMontoExit
       OnKeyPress = txtMontoKeyPress
     end
@@ -170,7 +177,7 @@ object frmPrincipal: TfrmPrincipal
       Top = 60
       Width = 81
       Height = 21
-      TabOrder = 5
+      TabOrder = 6
       OnChange = txtMontoCuotaChange
       OnExit = txtMontoCuotaExit
       OnKeyPress = txtMontoCuotaKeyPress
@@ -180,8 +187,9 @@ object frmPrincipal: TfrmPrincipal
       Top = 24
       Width = 33
       Height = 21
+      Alignment = taCenter
       MaxLength = 1
-      TabOrder = 1
+      TabOrder = 2
     end
     object btnCalcular: TBitBtn
       Left = 807
@@ -189,8 +197,23 @@ object frmPrincipal: TfrmPrincipal
       Width = 75
       Height = 21
       Caption = 'Calcular'
-      TabOrder = 6
+      TabOrder = 7
       OnClick = btnCalcularClick
+    end
+    object lstTipoCredito: TComboBox
+      Left = 486
+      Top = 24
+      Width = 41
+      Height = 21
+      AutoComplete = False
+      AutoDropDown = True
+      Style = csDropDownList
+      MaxLength = 1
+      TabOrder = 1
+      Items.Strings = (
+        'E'
+        'F'
+        'M')
     end
   end
   object Grid: TDBGridEh
