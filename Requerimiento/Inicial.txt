@@ -38,3 +38,10 @@ NumeroD
 TipoCXC
 CodEsta
 CodUsua
+
+
+Crecion de pestaña para pago de giros
+
+- Se debe crear multiples registros en tabla SAPAGCXC segun la cantidad de registros afectados de la tabla SACXC, anidados por SACXC.NroUnico = SAPAGCXC.NroPpal
+- Se debe ingresar solo un registro en SACXC por el monto pagado total con el TipoCxc = 41
+- Se debe saldar cada SACXC en el campo saldo con el restante despues de ir restando los saldos
