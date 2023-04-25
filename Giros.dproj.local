@@ -20,4 +20,17 @@
     <Transaction>2023/04/01 10:26:22.000.722,D:\Desarrollo\Codigos\Delphi\Giros_Saint\uCatalogo.dfm=D:\Desarrollo\Codigos\Delphi\Giros_Saint\Unit1.dfm</Transaction>
     <Transaction>2023/04/01 10:26:22.000.722,D:\Desarrollo\Codigos\Delphi\Giros_Saint\uCatalogo.pas=D:\Desarrollo\Codigos\Delphi\Giros_Saint\Unit1.pas</Transaction>
   </Transactions>
+	<ProjectSortOrder AutoSort="0" SortType="0">
+    <File Path="..\..\Delphi"/>
+    <File Path="..\comunes"/>
+    <File Path="..\comunes\Codigo"/>
+    <File Path="..\comunes\Codigo\UComun.pas"/>
+    <File Path="..\comunes\Codigo\UConfiguradorDB.pas"/>
+    <File Path="..\comunes\Codigo\UConfiguradorDB.dfm"/>
+    <File Path="uCatalogo.pas"/>
+    <File Path="uCatalogo.dfm"/>
+    <File Path="uClases.pas"/>
+    <File Path="uPrincipal.pas"/>
+    <File Path="uPrincipal.dfm"/>
+  </ProjectSortOrder>
 </BorlandProject>

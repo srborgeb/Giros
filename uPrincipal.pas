@@ -8,44 +8,80 @@ uses
   Vcl.ComCtrls, Data.DB, Data.Win.ADODB, Vcl.Samples.Spin, DBGridEhGrouping,
   ToolCtrlsEh, DBGridEhToolCtrls, DynVarsEh, EhLibVCL, GridsEh, DBAxisGridsEh,
   DBGridEh, Math,uClases, MemTableDataEh, MemTableEh, Vcl.Buttons, frxClass,
-  frxDBSet;
+  frxDBSet, Vcl.Mask, DBCtrlsEh, DBLookupEh;
 
 type
   TfrmPrincipal = class(TForm)
-    QueryFunciones: TADOQuery;
+    PageControl1: TPageControl;
+    TabSheet1: TTabSheet;
+    TabSheet2: TTabSheet;
+    lblGiroInvalido: TLabel;
     gbCliente: TGroupBox;
-    txtRif: TSearchBox;
-    txtNombrecliente: TEdit;
     Label1: TLabel;
     Label2: TLabel;
+    txtRif: TSearchBox;
     gbFactura: TGroupBox;
-    txtFactura: TEdit;
     Label3: TLabel;
-    spinGiros: TSpinEdit;
-    dtpVencimiento: TDateTimePicker;
-    txtMonto: TEdit;
-    txtMontoCuota: TEdit;
     Label4: TLabel;
     Label5: TLabel;
     Label6: TLabel;
     Label7: TLabel;
+    Label8: TLabel;
+    Label9: TLabel;
+    txtFactura: TEdit;
+    spinGiros: TSpinEdit;
+    dtpVencimiento: TDateTimePicker;
+    txtMonto: TEdit;
+    txtMontoCuota: TEdit;
+    txtCodOper: TEdit;
+    btnCalcular: TBitBtn;
+    lstTipoCredito: TComboBox;
     Grid: TDBGridEh;
     btnGuardar: TButton;
-    lblGiroInvalido: TLabel;
+    btnImprimir: TButton;
+    QueryFunciones: TADOQuery;
     DS: TDataSource;
     tData: TADOTable;
     QueryGiros: TADOQuery;
-    txtCodOper: TEdit;
-    Label8: TLabel;
-    btnCalcular: TBitBtn;
-    btnImprimir: TButton;
-    lstTipoCredito: TComboBox;
-    Label9: TLabel;
+    GroupBox1: TGroupBox;
+    Label10: TLabel;
+    Label11: TLabel;
+    txtClientePago: TSearchBox;
+    txtNombreClientePago: TEdit;
+    txtNombrecliente: TEdit;
+    GridDeudas: TDBGridEh;
+    btnGuardarPago: TButton;
+    DSDeudas: TDataSource;
+    QueryDeudas: TADOQuery;
+    gbPagos: TGroupBox;
+    txtPago: TEdit;
+    txtObservacion: TEdit;
+    btnCalcularPagos: TBitBtn;
+    Label13: TLabel;
+    cmbCtaBan: TDBLookupComboboxEh;
+    rbPagoDolares: TRadioButton;
+    rbPagoBolivares: TRadioButton;
+    QueryCtaBan: TADOQuery;
+    DSCtaBan: TDataSource;
+    txtMontoPago: TEdit;
+    txtTasa: TEdit;
+    Label12: TLabel;
+    Label14: TLabel;
+    Label15: TLabel;
+    Label16: TLabel;
+    Label17: TLabel;
+    txtReferencia: TEdit;
+    Label18: TLabel;
 
     function fxExisteCliente(Codigo: string): Boolean;
     function fxNombreCliente(Codigo: string): String;
+    function fxCrearNumeroControl(): string;
     function CalcularFecha(Fecha: TDate): TDate;
     function fxBuscarProximoNumero(Tipo: string): Integer;
+    function fxSaldoPendiente(Codigo: string): Boolean;
+    function fxCalcularMontoPago: String;
+    function fxBuscarProximoNumeroPago: Integer;
+    function fxCrearNumeroControlPago: string;
 
     procedure txtMontoKeyPress(Sender: TObject; var Key: Char);
     procedure FormCreate(Sender: TObject);
@@ -66,7 +102,17 @@ type
     procedure txtMontoCuotaKeyPress(Sender: TObject; var Key: Char);
     procedure btnCalcularClick(Sender: TObject);
     procedure btnImprimirClick(Sender: TObject);
-
+    procedure lstTipoCreditoChange(Sender: TObject);
+    procedure txtClientePagoChange(Sender: TObject);
+    procedure btnGuardarPagoClick(Sender: TObject);
+    procedure ListarDeudas(Cliente: string);
+    procedure btnCalcularPagosClick(Sender: TObject);
+    procedure txtMontoPagoChange(Sender: TObject);
+    procedure rbPagoDolaresClick(Sender: TObject);
+    procedure rbPagoBolivaresClick(Sender: TObject);
+    procedure txtTasaChange(Sender: TObject);
+    procedure txtMontoPagoKeyPress(Sender: TObject; var Key: Char);
+    procedure txtTasaKeyPress(Sender: TObject; var Key: Char);
 
   private
     { Private declarations }
@@ -84,6 +130,8 @@ var
   iGiros                : integer;
   dMontoCuota           : Double;
   dMontoResta           : double;
+  FormaPago             : enumFormaPago;
+  aPagos                : array of rPagos;
 
 implementation
 
@@ -134,6 +182,29 @@ begin
   QueryFunciones.Close;
 end;
 //------------------------------------------------------------------------------
+procedure TfrmPrincipal.txtClientePagoChange(Sender: TObject);
+begin
+  bClienteEncontrado := fxExisteCliente(txtClientePago.Text);
+  gbPagos.Enabled := False;
+  if bClienteEncontrado then
+  begin
+    txtNombreClientePago.Text := fxNombreCliente(txtClientePago.Text);
+    if Not fxSaldoPendiente(txtClientePago.Text) then
+      ShowMessage('Cliente SIN saldos pendiente')
+      else
+      begin
+        GridDeudas.StartLoadingStatus('Cargando');
+        ListarDeudas(txtClientePago.Text);
+        GridDeudas.FinishLoadingStatus();
+        gbPagos.Enabled := True;
+        rbPagoDolares.Checked := True;
+      end;
+  end
+  else
+    txtNombreClientePago.Text := EmptyStr;
+  gbFactura.Enabled := bClienteEncontrado;
+end;
+//------------------------------------------------------------------------------
 procedure TfrmPrincipal.txtMontoCuotaChange(Sender: TObject);
 begin
   dMontoCuota := StrToFloat(StringReplace(txtMontoCuota.Text, SeparadorMiles, '', [rfReplaceAll, rfIgnoreCase]));
@@ -164,17 +235,43 @@ begin
   key := SoloDecimalEnCaja(txtMonto,Key);
 end;
 //------------------------------------------------------------------------------
+procedure TfrmPrincipal.txtMontoPagoChange(Sender: TObject);
+begin
+  txtPago.Text := fxCalcularMontoPago;
+end;
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.txtMontoPagoKeyPress(Sender: TObject; var Key: Char);
+begin
+  key := SoloDecimalEnCaja(txtMontoPago, Key);
+end;
+//------------------------------------------------------------------------------
 procedure TfrmPrincipal.txtRifChange(Sender: TObject);
 begin
   bClienteEncontrado := fxExisteCliente(txtRif.Text);
   if bClienteEncontrado then
-    txtNombrecliente.Text := fxNombreCliente(txtRif.Text)
+  begin
+    txtNombrecliente.Text := fxNombreCliente(txtRif.Text);
+    if fxSaldoPendiente(txtRif.Text) then
+      ShowMessage('Cliente con saldo pendiente');
+  end
     else
       txtNombrecliente.Text := EmptyStr;
   gbFactura.Enabled := bClienteEncontrado;
 end;
 //------------------------------------------------------------------------------
+procedure TfrmPrincipal.txtTasaChange(Sender: TObject);
+begin
+   txtPago.Text := fxCalcularMontoPago;
+end;
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.txtTasaKeyPress(Sender: TObject; var Key: Char);
+begin
+  key := SoloDecimalEnCaja(txtTasa, Key);
+end;
+//------------------------------------------------------------------------------
 procedure TfrmPrincipal.InicializarVariables;
+var
+  SQL : string;
 begin
   QueryGiros.ConnectionString := strConexionPrincipal;
   tData.ConnectionString := strConexionPrincipal;
@@ -193,6 +290,16 @@ begin
   dtpVencimiento.Enabled := True;
   lblGiroInvalido.Caption := 'Cuota Invalida';
   lblGiroInvalido.Visible := False;
+
+  txtClientePago.Text := EmptyStr;
+  txtNombreClientePago.Text := EmptyStr;
+  txtPago.Text := FormatearNumero2d('0');
+  txtMontoPago.Text := FormatearNumero2d('0');
+  txtTasa.Text := FormatearNumero2d('1');
+  txtObservacion.Text := EmptyStr;
+  QueryDeudas.Close;
+  QueryFunciones.Close;
+
 
   Grid.Columns[0].Title.Caption := 'Rif';
   Grid.Columns[0].FieldName := 'Rif';
@@ -282,6 +389,154 @@ begin
   Grid.Columns[9].Visible := False;
   Grid.AutoFitColWidths := True;
   tData.Close;
+
+  GridDeudas.Columns[0].Title.Caption := 'NroUnico';
+  GridDeudas.Columns[0].FieldName := 'NroUnico';
+  GridDeudas.Columns[0].Width := 60;
+  GridDeudas.Columns[0].Title.Alignment := taCenter;
+  GridDeudas.Columns[0].Title.Font.Style := [fsBold];
+  GridDeudas.Columns[0].ReadOnly := True;
+  GridDeudas.Columns[0].AutoFitColWidth := True;
+  GridDeudas.Columns[0].Visible := False;
+
+  GridDeudas.Columns[1].Width := 70;
+  GridDeudas.Columns[1].Title.Caption := 'Fecha Vencimiento';
+  GridDeudas.Columns[1].FieldName := 'FechaV';
+  GridDeudas.Columns[1].Title.Alignment := taCenter;
+  GridDeudas.Columns[1].Title.Font.Style := [fsBold];
+  GridDeudas.Columns[1].ReadOnly := True;
+
+  GridDeudas.Columns[2].Title.Caption := 'Numero D';
+  GridDeudas.Columns[2].FieldName := 'NumeroD';
+  GridDeudas.Columns[2].Title.Alignment := taCenter;
+  GridDeudas.Columns[2].Title.Font.Style := [fsBold];
+  GridDeudas.Columns[2].ReadOnly := True;
+  GridDeudas.Columns[2].AutoFitColWidth := True;
+
+  GridDeudas.Columns[3].Title.Caption := 'Monto Cuota';
+  GridDeudas.Columns[3].FieldName := 'Monto';
+  GridDeudas.Columns[3].Title.Alignment := taCenter;
+  GridDeudas.Columns[3].Title.Font.Style := [fsBold];
+  GridDeudas.Columns[3].ReadOnly := True;
+  GridDeudas.Columns[3].AutoFitColWidth := True;
+  GridDeudas.Columns[3].DisplayFormat := fmNumero2d;
+
+  GridDeudas.Columns[4].Title.Caption := 'Saldo Pendiente';
+  GridDeudas.Columns[4].FieldName := 'Saldo';
+  GridDeudas.Columns[4].Title.Alignment := taCenter;
+  GridDeudas.Columns[4].Title.Font.Style := [fsBold];
+  GridDeudas.Columns[4].DisplayFormat := fmNumero2d;
+  GridDeudas.Columns[4].Color := clInactiveCaption;
+  GridDeudas.Columns[4].ReadOnly := true;
+  GridDeudas.Columns[4].AutoFitColWidth := True;
+
+  GridDeudas.Columns[5].Title.Caption := 'Preview';
+  GridDeudas.Columns[5].FieldName := 'Preview';
+  GridDeudas.Columns[5].Title.Alignment := taCenter;
+  GridDeudas.Columns[5].Title.Font.Style := [fsBold];
+  GridDeudas.Columns[5].DisplayFormat := fmNumero2d;
+  GridDeudas.Columns[5].Color := clBlue;
+  GridDeudas.Columns[5].ReadOnly := true;
+  GridDeudas.Columns[5].AutoFitColWidth := True;
+
+  GridDeudas.Columns[6].Title.Caption := 'Monto Deuda';
+  GridDeudas.Columns[6].FieldName := 'MontoNeto';
+  GridDeudas.Columns[6].Title.Alignment := taCenter;
+  GridDeudas.Columns[6].Title.Font.Style := [fsBold];
+  GridDeudas.Columns[6].DisplayFormat := fmNumero2d;
+  GridDeudas.Columns[6].ReadOnly := true;
+  GridDeudas.Columns[6].AutoFitColWidth := True;
+
+  GridDeudas.Columns[7].Title.Caption := 'Nota';
+  GridDeudas.Columns[7].FieldName := 'notas1';
+  GridDeudas.Columns[7].Title.Alignment := taCenter;
+  GridDeudas.Columns[7].Title.Font.Style := [fsBold];
+  GridDeudas.Columns[7].Color := clInactiveCaption;
+  GridDeudas.Columns[7].ReadOnly := true;
+  GridDeudas.Columns[7].AutoFitColWidth := True;
+
+  GridDeudas.Columns[8].Title.Caption := 'CodClie';
+  GridDeudas.Columns[8].FieldName := 'CodClie';
+  GridDeudas.Columns[8].Title.Alignment := taCenter;
+  GridDeudas.Columns[8].Title.Font.Style := [fsBold];
+  GridDeudas.Columns[8].Color := clInactiveCaption;
+  GridDeudas.Columns[8].ReadOnly := true;
+  GridDeudas.Columns[8].AutoFitColWidth := True;
+  GridDeudas.Columns[8].Visible := False;
+
+  GridDeudas.AutoFitColWidths := True;
+
+  QueryCtaBan.ConnectionString := strConexionPrincipal;
+  SQL := 'SELECT CodBanc AS Codigo, Descripcion + '' '' + SUBSTRING(NoCuenta,5,4) + ''**'' + ' +
+         'SUBSTRING(NoCuenta, LEN(NoCuenta)-3,4) AS Descripcion ' +
+         'FROM SBBANC ';  //+
+         //'WHERE SUBSTRING(NoCuenta,1,4) = :CodBanco AND Activo = 1 ';
+  QueryCtaBan.SQL.Clear;
+  QueryCtaBan.SQL.Text := SQL;
+  //QueryCtaBan.Parameters.ParamByName('CodBanco').Value := Banco;
+  QueryCtaBan.Open;
+
+  DSCtaBan.DataSet := QueryCtaBan;
+
+  cmbCtaBan.DropDownBox.ListSource := DSCtaBan;
+  cmbCtaBan.DropDownBox.ListSourceAutoFilter := True;
+  cmbCtaBan.DropDownBox.Rows := 10;
+  cmbCtaBan.KeyField := 'Codigo' ;
+  cmbCtaBan.ListField := 'Descripcion';
+  cmbCtaBan.ListSource := DSCtaBan;
+  cmbCtaBan.DropDownBox.Columns[0].Title.Caption  :='Codigo';
+  cmbCtaBan.DropDownBox.Columns[0].FieldName := 'Codigo';
+  cmbCtaBan.DropDownBox.Columns[0].Width := 50;
+  cmbCtaBan.DropDownBox.Columns[1].Title.Caption :='Descripcion';
+  cmbCtaBan.DropDownBox.Columns[1].FieldName := 'Descripcion';
+  cmbCtaBan.DropDownBox.Columns[1].Width := 200;
+  cmbCtaBan.DropDownBox.AutoFitColWidths := True;
+  cmbCtaBan.AutoSize := False;
+  cmbCtaBan.DropDownBox.Width := 300;
+  cmbCtaBan.DropDownBox.ShowTitles := True;
+
+  txtPago.Text := FormatearNumero2d('0');
+  txtMontoPago.Text := FormatearNumero2d('0');
+  txtTasa.Text := FormatearNumero2d('1');
+
+  CambiarFuenteAFormulario(frmPrincipal, 'Segoe UI Variable', True);
+end;
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.lstTipoCreditoChange(Sender: TObject);
+begin
+  txtFactura.Text := fxCrearNumeroControl;
+end;
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.rbPagoBolivaresClick(Sender: TObject);
+begin
+  cmbCtaBan.Text := EmptyStr;
+  cmbCtaBan.Enabled := True;
+  txtTasa.Text := FormatearNumero2d('1');
+  txtTasa.Enabled := True;
+  txtPago.Text := FormatearNumero2d('0');
+  txtPago.Enabled := False;
+  txtMontoPago.Text := FormatearNumero2d('0');
+  txtMontoPago.Enabled := True;
+  txtReferencia.Text := EmptyStr;
+  txtReferencia.Enabled := True;
+  cmbCtaBan.SetFocus;
+  FormaPago := enumFormaPago.Bolivares;
+end;
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.rbPagoDolaresClick(Sender: TObject);
+begin
+  cmbCtaBan.Text := EmptyStr;
+  cmbCtaBan.Enabled := False;
+  txtTasa.Text := FormatearNumero2d('1');
+  txtTasa.Enabled := False;
+  txtPago.Text := FormatearNumero2d('0');
+  txtPago.Enabled := False;
+  txtMontoPago.Text := FormatearNumero2d('0');
+  txtMontoPago.Enabled := True;
+  txtMontoPago.SetFocus;
+  txtReferencia.Text := EmptyStr;
+  txtReferencia.Enabled := False;
+  FormaPago := enumFormaPago.Dolares;
 end;
 //------------------------------------------------------------------------------
 procedure TfrmPrincipal.spinGirosChange(Sender: TObject);
@@ -299,22 +554,138 @@ begin
   CalcularMontoCuota;
 end;
 //------------------------------------------------------------------------------
+procedure TfrmPrincipal.btnCalcularPagosClick(Sender: TObject);
+var
+  SQL       : string;
+  Pagos     : rTempPagos;
+  dRestante : Double;
+  Tabla     : string;
+  Valor     : Variant;
+  Contador  : Integer;
+
+begin
+  GridDeudas.StartLoadingStatus('Calculando pagos de cuotas.');
+
+  Tabla := '##_' + GenerarCadenaAleatoria(8);
+
+  if ExisteTablaSQL(Tabla, strConexionPrincipal, True) then
+    EliminarTablaSQL(Tabla, strConexionPrincipal);
+
+  SQL := 'CREATE TABLE ' + Tabla + ' ([NroUnico] [INT] NOT NULL, ' +
+                                     '[FechaV] [DATE] NOT NULL, ' +
+                                     '[NumeroD] [VARCHAR](60) NOT NULL, ' +
+                                     '[Preview] [NUMERIC](24, 2) NOT NULL, ' +
+                                     '[Monto] [NUMERIC](24, 2) NOT NULL, ' +
+                                     '[Saldo] [NUMERIC](24, 2) NOT NULL, ' +
+                                     '[MontoNeto] [NUMERIC](24, 2) NOT NULL, ' +
+                                     '[Notas1] [VARCHAR](60) NOT NULL ' +
+                                     ') ON [PRIMARY]';
+  QueryFunciones.ConnectionString := strConexionPrincipal;
+  QueryFunciones.Close;
+  QueryFunciones.SQL.Clear;
+  QueryFunciones.SQL.Text := SQL;
+  QueryFunciones.ExecSQL;
+  ListarDeudas(txtClientePago.Text);
+
+  QueryDeudas.First;
+  dRestante := StrToFloat(StringReplace(txtPago.Text, SeparadorMiles, '', [rfReplaceAll, rfIgnoreCase]));
+  SetLength(aPagos,0);
+  Contador := 0;
+  while (not QueryDeudas.Eof) do
+  begin
+    Pagos.NroUnico := QueryDeudas.FieldByName('NroUnico').Value;
+    Pagos.FechaV := QueryDeudas.FieldByName('FechaV').Value;
+    Pagos.NumeroD := QueryDeudas.FieldByName('NumeroD').Value;
+    Pagos.Monto := QueryDeudas.FieldByName('Monto').Value;
+    Pagos.Saldo := QueryDeudas.FieldByName('Saldo').Value;
+    Pagos.MontoNeto := QueryDeudas.FieldByName('MontoNeto').Value;
+    Valor := QueryDeudas.FieldByName('Notas1').Value;
+    Pagos.Notas1 := VarToStrDef(Valor, '');
+
+    if dRestante > 0 then
+    begin
+      if dRestante < Pagos.Saldo then
+      begin
+        Pagos.Preview := Pagos.Saldo - dRestante;
+        dRestante := 0;
+      end;
+
+      if dRestante >= Pagos.Saldo then
+      begin
+        Pagos.Preview := 0;
+        dRestante := dRestante - Pagos.Saldo;
+      end;
+    end
+      else
+        if dRestante = 0 then
+          Pagos.Preview := QueryDeudas.FieldByName('Preview').Value;
+
+    Application.ProcessMessages;
+    SQL := 'INSERT INTO ' + Tabla + ' (NroUnico, FechaV, NumeroD, Preview, Monto, Saldo, MontoNeto, Notas1) ' +
+	         'VALUES (:NroUnico, :FechaV, :NumeroD, :Preview, :Monto, :Saldo, :MontoNeto, :Notas1)';
+    QueryFunciones.SQL.Clear;
+    QueryFunciones.SQL.Text := SQL;
+    QueryFunciones.Parameters.ParamByName('NroUnico').Value := Pagos.NroUnico;
+    QueryFunciones.Parameters.ParamByName('FechaV').Value := Pagos.FechaV;
+    QueryFunciones.Parameters.ParamByName('NumeroD').Value := Pagos.NumeroD;
+    QueryFunciones.Parameters.ParamByName('Preview').Value := Pagos.Preview;
+    QueryFunciones.Parameters.ParamByName('Monto').Value := Pagos.Monto;
+    QueryFunciones.Parameters.ParamByName('Saldo').Value := Pagos.Saldo;
+    QueryFunciones.Parameters.ParamByName('MontoNeto').Value := Pagos.MontoNeto;
+    QueryFunciones.Parameters.ParamByName('Notas1').Value := Pagos.Notas1;
+    QueryFunciones.ExecSQL;
+
+    if Pagos.Preview <> Pagos.Saldo then
+    begin
+      Contador := Contador+1;
+      SetLength(aPagos, Contador);
+      aPagos[Contador-1].Rif := Pagos.Rif;
+      aPagos[Contador-1].FechaCuota := Pagos.FechaV;
+      aPagos[Contador-1].NumeroD := Pagos.NumeroD;
+      aPagos[Contador-1].NumeroFactura := '';
+      aPagos[Contador-1].CodOper := EmptyStr;
+      if Pagos.Preview = 0 then
+        aPagos[Contador-1].Descrip := 'PAGO GIRO: ' + Pagos.NumeroD
+        else
+          aPagos[Contador-1].Descrip := 'ABONO A GIRO: ' + Pagos.NumeroD;
+      aPagos[Contador-1].Monto := Pagos.Monto;
+      aPagos[Contador-1].Saldo := Pagos.Saldo;
+      aPagos[Contador-1].MontoNeto := Pagos.MontoNeto;
+      aPagos[Contador-1].NroUnico := Pagos.NroUnico;
+      aPagos[Contador-1].Preview := Pagos.Preview;
+    end;
+
+    QueryDeudas.Next;
+  end;
+
+  SQL := 'SELECT * FROM ' + Tabla;
+  QueryDeudas.Close;
+  QueryDeudas.SQL.Clear;
+  QueryDeudas.SQL.Text := SQL;
+  QueryDeudas.Open;
+
+  GridDeudas.FinishLoadingStatus();
+end;
+//------------------------------------------------------------------------------
 procedure TfrmPrincipal.btnGuardarClick(Sender: TObject);
 var
   SQL     : string;
   I       : Integer;
-  iAno    : Word;
-  iMes    : Word;
-  iDia    : Word;
   Control : string;
   iNumero : Integer;
   sNumero : String;
-
 begin
   if Trim(txtFactura.Text) = EmptyStr then
   begin
     txtFactura.SetFocus;
     ShowMessage('Debe ingresar un numero de documento');
+    Abort;
+  end;
+
+  if Trim(lstTipoCredito.Text) = EmptyStr then
+  begin
+    lstTipoCredito.SetFocus;
+    ShowMessage('Debe ingresar un Tipo de documento');
     Abort;
   end;
 
@@ -325,13 +696,8 @@ begin
     Abort;
   end;
 
-  DecodeDate(Now, iAno, iMes, iDia);
-
   iNumero := fxBuscarProximoNumero(lstTipoCredito.Text);
-  sNumero := Format('%.4D',[iNumero]);
-
-  Control := lstTipoCredito.Text+IntToStr(iAno)+Format('%.2D',[iMes])+'-'+sNumero;
-
+  Control := fxCrearNumeroControl;
 
   SQL := 'INSERT INTO dbo.ENCABEZADO_GIROS (Notas1, Fecha, Monto, IDCliente, FechaRegistro, CantidadGiros, Control, Tipo, Numero) ' +
          'VALUES (:Notas1, :Fecha, :Monto, :IDCliente, GETDATE(), :CantidadGiros, :Control, :Tipo, :Numero)';
@@ -341,7 +707,7 @@ begin
   QueryGiros.Parameters.ParamByName('Fecha').Value := Now;
   QueryGiros.Parameters.ParamByName('Monto').Value := aGiros[0].MontoNeto;
   QueryGiros.Parameters.ParamByName('IDCliente').Value := aGiros[0].Rif;
-  QueryGiros.Parameters.ParamByName('CantidadGiros').Value := Grid.RowCount-1;
+  QueryGiros.Parameters.ParamByName('CantidadGiros').Value := Grid.DataSource.DataSet.RecordCount;
   QueryGiros.Parameters.ParamByName('Control').Value := Control;
   QueryGiros.Parameters.ParamByName('Tipo').Value := lstTipoCredito.Text;
   QueryGiros.Parameters.ParamByName('Numero').Value := iNumero;
@@ -383,13 +749,112 @@ begin
   ShowMessage('Se ha insertado correctamente la informacion.');
 
   Application.Terminate;
-
 end;
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.btnGuardarPagoClick(Sender: TObject);
+var
+  SQL     : string;
+  Numero  : Integer;
+  Control : string;
+  I       : Integer;
+begin
+  btnCalcularPagos.Click;
+  Numero := fxBuscarProximoNumeroPago;
+  Control := fxCrearNumeroControlPago;
+  SQL := 'INSERT INTO dbo.ENCABEZADO_PAGOS (Descripcion, Fecha, Monto,  ' +
+         'IDCliente, Control, TipoMoneda, Numero, Tasa, CodigoBanco, MontoBs) ' +
+         'VALUES (:Descripcion, :Fecha,  :Monto,  :IDCliente, ' +
+         ':Control, :TipoMoneda, :Numero, :Tasa, :CodigoBanco, :MontoBs)';
+  QueryFunciones.SQL.Clear;
+  QueryFunciones.SQL.Text := SQL;
+  QueryFunciones.Parameters.ParamByName('Descripcion').Value := txtObservacion.text;
+  QueryFunciones.Parameters.ParamByName('Fecha').Value := Now;
+  QueryFunciones.Parameters.ParamByName('Monto').Value := EditToFloat(txtPago.Text);
+  QueryFunciones.Parameters.ParamByName('IDCliente').Value := txtClientePago.Text;
+  QueryFunciones.Parameters.ParamByName('Control').Value := Control;
+  QueryFunciones.Parameters.ParamByName('TipoMoneda').Value := Integer(FormaPago);
+  QueryFunciones.Parameters.ParamByName('Numero').Value := Numero;
+  QueryFunciones.Parameters.ParamByName('Tasa').Value := EditToFloat(txtTasa.Text) ;
+  QueryFunciones.Parameters.ParamByName('CodigoBanco').Value := cmbCtaBan.KeyField;
+  QueryFunciones.Parameters.ParamByName('MontoBs').Value := EditToFloat(txtMontoPago.Text) ;
+  QueryFunciones.ExecSQL;
+
+  SQL := 'INSERT INTO SAACXC (CodSucu, CodClie, FechaV, NumeroD, NumeroF, Monto,' +
+                              ' Saldo, MontoNeto, TipoCXC, CodEsta, CodUsua, FechaI, FechaE, ' +
+                              ' FechaT, FechaR, Notas1, Notas2, Notas3, CodOper, Document) ' +
+           'VALUES (:CodSucu, :Rif, :FechaV, :NumeroD, :NumeroF, :Monto, :Saldo, :MontoNeto, ' +
+                   ':TipoCXC, :CodEsta, :CodUsua, :FechaI, :FechaE, :FechaT, :FechaR, ' +
+                   ':Notas1, :Notas2, :Notas3, :CodOper, :Document)';
+  QueryFunciones.SQL.Clear;
+  QueryFunciones.SQL.Text := SQL;
+  QueryFunciones.Parameters.ParamByName('CodSucu').Value := '00000';
+  QueryFunciones.Parameters.ParamByName('Rif').Value := txtClientePago.Text;
+  QueryFunciones.Parameters.ParamByName('FechaV').Value := Now;
+  QueryFunciones.Parameters.ParamByName('NumeroD').Value := EmptyStr;
+  QueryFunciones.Parameters.ParamByName('NumeroF').Value := EmptyStr;
+  QueryFunciones.Parameters.ParamByName('Monto').Value := EditToFloat(txtMonto.Text);
+  QueryFunciones.Parameters.ParamByName('Saldo').Value := 0;
+  QueryFunciones.Parameters.ParamByName('MontoNeto').Value := EditToFloat(txtMonto.Text);
+  QueryFunciones.Parameters.ParamByName('TipoCXC').Value := 41;
+  QueryFunciones.Parameters.ParamByName('CodEsta').Value := 'PCAGUIT';
+  QueryFunciones.Parameters.ParamByName('CodUsua').Value := '001';
+  QueryFunciones.Parameters.ParamByName('FechaI').Value := Now;
+  QueryFunciones.Parameters.ParamByName('FechaE').Value := Now;
+  QueryFunciones.Parameters.ParamByName('FechaT').Value := Now;
+  QueryFunciones.Parameters.ParamByName('FechaR').Value := Now;
+  QueryFunciones.Parameters.ParamByName('Notas1').Value := Control;
+  QueryFunciones.Parameters.ParamByName('Notas2').Value := EmptyStr;
+  QueryFunciones.Parameters.ParamByName('Notas3').Value := EmptyStr;
+  QueryFunciones.Parameters.ParamByName('CodOper').Value := EmptyStr;
+  QueryFunciones.Parameters.ParamByName('Document').Value := txtReferencia.Text;
+  QueryFunciones.ExecSQL;
+
+  for I := 0 to Length(aPagos)-1 do
+  begin
+    SQL := 'INSERT INTO dbo.SAPAGCXC (CodSucu, NroPpal, TipoCxc, MontoDocA, ' +
+           'Monto, Comision, NumeroD, Descrip, FechaE, FechaO, EsReten, BaseReten, ' +
+           'CodOper, CodRete, BaseImpo, TExento, MtoTax, RetenIVA) ' +
+           'VALUES (:CodSucu, :NroPpal, :TipoCxc, :MontoDocA, :Monto, :Comision, ' +
+           ':NumeroD, :Descrip, :FechaE, :FechaO, :EsReten, :BaseReten, :CodOper, :CodRete, ' +
+           ':BaseImpo, :TExento, :MtoTax, :RetenIVA)';
+    QueryFunciones.SQL.Clear;
+    QueryFunciones.SQL.Text := SQL;
+    QueryFunciones.Parameters.ParamByName('CodSucu').Value :=  '00000';
+    QueryFunciones.Parameters.ParamByName('NroPpal').Value :=  aPagos[I].NroUnico;
+    QueryFunciones.Parameters.ParamByName('TipoCxc').Value :=  aPagos[I].TipoCXC;
+    QueryFunciones.Parameters.ParamByName('MontoDocA').Value :=  aPagos[I].Saldo;
+    QueryFunciones.Parameters.ParamByName('Monto').Value :=  aPagos[I].Saldo-aPagos[I].Preview;
+    QueryFunciones.Parameters.ParamByName('Comision').Value := 0;
+    QueryFunciones.Parameters.ParamByName('NumeroD').Value := aPagos[I].NumeroD;
+    QueryFunciones.Parameters.ParamByName('Descrip').Value := aPagos[I].Descrip;
+    QueryFunciones.Parameters.ParamByName('FechaE').Value := Now;
+    QueryFunciones.Parameters.ParamByName('FechaO').Value := aPagos[I].FechaCuota;
+    QueryFunciones.Parameters.ParamByName('EsReten').Value := 0;
+    QueryFunciones.Parameters.ParamByName('BaseReten').Value := 0;
+    QueryFunciones.Parameters.ParamByName('CodOper').Value := Null;
+    QueryFunciones.Parameters.ParamByName('CodRete').Value := Null;
+    QueryFunciones.Parameters.ParamByName('BaseImpo').Value := 0;
+    QueryFunciones.Parameters.ParamByName('TExento').Value := 0;
+    QueryFunciones.Parameters.ParamByName('MtoTax').Value := 0;
+    QueryFunciones.Parameters.ParamByName('RetenIVA').Value := 0;
+    QueryFunciones.ExecSQL;
+
+    SQL := 'UPDATE dbo.SAACXC SET Saldo = :Saldo WHERE NroUnico = :NroUnico';
+    QueryFunciones.SQL.Clear;
+    QueryFunciones.SQL.Text := SQL;
+    QueryFunciones.Parameters.ParamByName('Saldo').Value :=  aPagos[I].Preview;
+    QueryFunciones.Parameters.ParamByName('NroUnico').Value :=  aPagos[I].NroUnico;
+    QueryFunciones.ExecSQL;
+  end;
+
+  InicializarVariables;
+  ShowMessage('Se ha registrado el pago de manera exitosa bajo el numero de control ' + Control);
+end;
+//------------------------------------------------------------------------------
 procedure TfrmPrincipal.btnImprimirClick(Sender: TObject);
 begin
   frmCatalogo.ShowModal;
 end;
-
 //------------------------------------------------------------------------------
 procedure TfrmPrincipal.CalcularCuotas;
 Var
@@ -417,7 +882,6 @@ begin
                                      '[CodEsta] [VARCHAR](60) NOT NULL, ' +
                                      '[CodUsua] [VARCHAR](60) NOT NULL ' +
                                      ') ON [PRIMARY]';
-
   QueryGiros.SQL.Clear;
   QueryGiros.SQL.Text := SQL;
   QueryGiros.ExecSQL;
@@ -618,4 +1082,108 @@ begin
   Result := Numero;
 end;
 //------------------------------------------------------------------------------
+function  TfrmPrincipal.fxCrearNumeroControl: string;
+var
+  iNumero : Integer;
+  sNumero : String;
+  iAno    : Word;
+  iMes    : Word;
+  iDia    : Word;
+begin
+  DecodeDate(Now, iAno, iMes, iDia);
+
+  iNumero := fxBuscarProximoNumero(lstTipoCredito.Text);
+  sNumero := Format('%.4D',[iNumero]);
+
+  Result := lstTipoCredito.Text+IntToStr(iAno)+Format('%.2D',[iMes])+'-'+sNumero;
+end;
+//------------------------------------------------------------------------------
+function tfrmprincipal.fxSaldoPendiente(Codigo: string): Boolean;
+var
+  SQL     : String;
+  Valor   : Double;
+begin
+  Valor := 0;
+  SQL := 'SELECT ISNULL(SUM(Saldo),0) AS Saldo ' +
+         'FROM dbo.SAACXC WHERE CodClie = :CodClie';
+  QueryFunciones.Close;
+  QueryFunciones.SQL.Clear;
+  QueryFunciones.SQL.Text := SQL;
+  QueryFunciones.Parameters.ParamByName('CodClie').Value := Codigo;
+  QueryFunciones.Open;
+  if (not QueryFunciones.Eof) then
+    Valor := QueryFunciones.FieldByName('Saldo').Value;
+  QueryFunciones.Close;
+
+  Result := (Valor <> 0);
+end;
+//------------------------------------------------------------------------------
+procedure tfrmPrincipal.ListarDeudas(Cliente: string);
+var
+  SQL : string;
+begin
+  SQL := 'SELECT NroUnico, FechaV, NumeroD, Monto, Saldo, Saldo AS Preview, MontoNeto, Notas1, CodClie  ' +
+         'FROM [SAACXC] WHERE TipoCxc = 60 AND Saldo <> 0 AND CodClie = :CodClie ' +
+         'ORDER BY FechaV ASC';
+  QueryDeudas.Close;
+  QueryDeudas.ConnectionString := strConexionPrincipal;
+  QueryDeudas.SQL.Clear;
+  QueryDeudas.SQL.Text := SQL;
+  QueryDeudas.Parameters.ParamByName('CodClie').Value := txtClientePago.Text;
+  QueryDeudas.Open;
+
+  DSDeudas.DataSet := QueryDeudas;
+  GridDeudas.DataSource := DSDeudas;
+end;
+//------------------------------------------------------------------------------
+function TfrmPrincipal.fxCalcularMontoPago;
+var
+  Valor : Double;
+  Tasa  : Double;
+  Total : Double;
+begin
+  Valor := StrToFloatDef(StringReplace(txtMontoPago.Text, SeparadorMiles, '', [rfReplaceAll, rfIgnoreCase]),0);
+  Tasa := StrToFloatDef(StringReplace(txtTasa.Text, SeparadorMiles, '', [rfReplaceAll, rfIgnoreCase]),1);
+  if Tasa = 0 then Tasa := 1;
+  Total := Valor/Tasa;
+  Result := FormatearNumero2d(FloatToStr(Total));
+end;
+//------------------------------------------------------------------------------
+function tfrmprincipal.fxBuscarProximoNumeroPago: Integer;
+var
+  SQL : String;
+  Numero : Integer;
+begin
+  Numero := 0;
+  SQL := 'SELECT ISNULL(MAX(Numero),0) AS Numero ' +
+         'FROM dbo.ENCABEZADO_PAGOS ' +
+         'WHERE MONTH(Fecha) = MONTH(GETDATE()) AND YEAR(Fecha) = YEAR(GETDATE())';
+  QueryFunciones.Close;
+  QueryFunciones.SQL.Clear;
+  QueryFunciones.SQL.Text := SQL;
+  QueryFunciones.Open;
+  if not QueryFunciones.Eof then
+    Numero := QueryFunciones.FieldByName('Numero').Value;
+  QueryFunciones.Close;
+
+  Numero := Numero + 1;
+  Result := Numero;
+end;
+//------------------------------------------------------------------------------
+function  TfrmPrincipal.fxCrearNumeroControlPago: string;
+var
+  iNumero : Integer;
+  sNumero : String;
+  iAno    : Word;
+  iMes    : Word;
+  iDia    : Word;
+begin
+  DecodeDate(Now, iAno, iMes, iDia);
+
+  iNumero := fxBuscarProximoNumeroPago;
+  sNumero := Format('%.4D',[iNumero]);
+
+  Result := IntToStr(iAno)+Format('%.2D',[iMes])+'-'+sNumero;
+//------------------------------------------------------------------------------
+end;
 end.

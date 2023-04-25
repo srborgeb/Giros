@@ -74,6 +74,21 @@ object frmCatalogo: TfrmCatalogo
   object frxDBDataset1: TfrxDBDataset
     UserName = 'frxDBDataset1'
     CloseDataSource = False
+    FieldAliases.Strings = (
+      'ID=ID'
+      'NumeroDocumento=NumeroDocumento'
+      'Fecha=Fecha'
+      'Monto=Monto'
+      'Rif=Rif'
+      'Registro=Registro'
+      'NombreCliente=NombreCliente'
+      'Vencimiento=Vencimiento'
+      'CodOper=CodOper'
+      'Movimiento=Movimiento'
+      'MontoResta=MontoResta'
+      'ValorCuota=ValorCuota'
+      'CantidadGiros=CantidadGiros'
+      'Control=Control')
     DataSet = tReporte
     BCDToCurrency = False
     Left = 520
@@ -185,7 +200,7 @@ object frmCatalogo: TfrmCatalogo
       object PageFooter1: TfrxPageFooter
         FillType = ftBrush
         Height = 188.976500000000000000
-        Top = 521.575140000000000000
+        Top = 521.575140000000100000
         Width = 740.409927000000000000
         object Line2: TfrxLineView
           Left = 7.559060000000000000
@@ -195,7 +210,7 @@ object frmCatalogo: TfrmCatalogo
         end
         object Line3: TfrxLineView
           Left = 30.236240000000000000
-          Top = 124.724489999999900000
+          Top = 124.724490000000000000
           Width = 162.519790000000000000
           Color = clBlack
           Diagonal = True
@@ -259,7 +274,7 @@ object frmCatalogo: TfrmCatalogo
         end
         object frxDBDataset1NombreCliente: TfrxMemoView
           Left = 109.606370000000000000
-          Top = 75.590599999999990000
+          Top = 75.590600000000000000
           Width = 400.630180000000000000
           Height = 18.897650000000000000
           DataField = 'NombreCliente'
@@ -276,7 +291,7 @@ object frmCatalogo: TfrmCatalogo
         end
         object frxDBDataset1Rif: TfrxMemoView
           Left = 109.606370000000000000
-          Top = 94.488249999999990000
+          Top = 94.488250000000000000
           Width = 400.630180000000000000
           Height = 18.897650000000000000
           DataField = 'Rif'
@@ -310,7 +325,7 @@ object frmCatalogo: TfrmCatalogo
         end
         object Memo6: TfrxMemoView
           Left = 15.118120000000000000
-          Top = 75.590599999999990000
+          Top = 75.590600000000000000
           Width = 79.370130000000000000
           Height = 18.897650000000000000
           Font.Charset = DEFAULT_CHARSET
@@ -324,7 +339,7 @@ object frmCatalogo: TfrmCatalogo
         end
         object Memo7: TfrxMemoView
           Left = 15.118120000000000000
-          Top = 94.488249999999990000
+          Top = 94.488250000000000000
           Width = 79.370130000000000000
           Height = 18.897650000000000000
           Font.Charset = DEFAULT_CHARSET
@@ -352,7 +367,7 @@ object frmCatalogo: TfrmCatalogo
         end
         object Memo9: TfrxMemoView
           Left = 94.488250000000000000
-          Top = 75.590599999999990000
+          Top = 75.590600000000000000
           Width = 7.559060000000000000
           Height = 18.897650000000000000
           Font.Charset = DEFAULT_CHARSET
@@ -366,7 +381,7 @@ object frmCatalogo: TfrmCatalogo
         end
         object Memo10: TfrxMemoView
           Left = 94.488250000000000000
-          Top = 94.488249999999990000
+          Top = 94.488250000000000000
           Width = 7.559060000000000000
           Height = 18.897650000000000000
           Font.Charset = DEFAULT_CHARSET
