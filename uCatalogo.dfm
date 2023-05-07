@@ -152,7 +152,7 @@ object frmCatalogo: TfrmCatalogo
       BottomMargin = 10.000000000000000000
       object ReportTitle1: TfrxReportTitle
         FillType = ftBrush
-        Height = 68.031540000000000000
+        Height = 68.031540000000010000
         Top = 18.897650000000000000
         Width = 740.409927000000000000
         object Memo1: TfrxMemoView
@@ -202,6 +202,7 @@ object frmCatalogo: TfrmCatalogo
         Height = 188.976500000000000000
         Top = 521.575140000000100000
         Width = 740.409927000000000000
+        PrintOnFirstPage = False
         object Line2: TfrxLineView
           Left = 7.559060000000000000
           Width = 725.669760000000000000
@@ -353,7 +354,7 @@ object frmCatalogo: TfrmCatalogo
         end
         object Memo8: TfrxMemoView
           Left = 15.118120000000000000
-          Top = 113.385900000000000000
+          Top = 113.385900000000100000
           Width = 79.370130000000000000
           Height = 22.677180000000000000
           Font.Charset = DEFAULT_CHARSET
@@ -395,7 +396,7 @@ object frmCatalogo: TfrmCatalogo
         end
         object Memo11: TfrxMemoView
           Left = 94.488250000000000000
-          Top = 113.385900000000000000
+          Top = 113.385900000000100000
           Width = 7.559060000000000000
           Height = 18.897650000000000000
           Font.Charset = DEFAULT_CHARSET
@@ -433,7 +434,7 @@ object frmCatalogo: TfrmCatalogo
         end
         object Memo5: TfrxMemoView
           Left = 11.338590000000000000
-          Top = 204.094620000000000000
+          Top = 204.094620000000100000
           Width = 113.385900000000000000
           Height = 18.897650000000000000
           Font.Charset = DEFAULT_CHARSET
@@ -448,7 +449,7 @@ object frmCatalogo: TfrmCatalogo
         end
         object Memo13: TfrxMemoView
           Left = 170.078850000000000000
-          Top = 204.094620000000000000
+          Top = 204.094620000000100000
           Width = 177.637910000000000000
           Height = 18.897650000000000000
           Font.Charset = DEFAULT_CHARSET
@@ -463,7 +464,7 @@ object frmCatalogo: TfrmCatalogo
         end
         object Memo14: TfrxMemoView
           Left = 393.071120000000000000
-          Top = 204.094620000000000000
+          Top = 204.094620000000100000
           Width = 143.622140000000000000
           Height = 18.897650000000000000
           Font.Charset = DEFAULT_CHARSET
@@ -478,7 +479,7 @@ object frmCatalogo: TfrmCatalogo
         end
         object Memo15: TfrxMemoView
           Left = 593.386210000000000000
-          Top = 204.094620000000000000
+          Top = 204.094620000000100000
           Width = 139.842610000000000000
           Height = 18.897650000000000000
           Font.Charset = DEFAULT_CHARSET
@@ -500,7 +501,7 @@ object frmCatalogo: TfrmCatalogo
         end
         object frxDBDataset1Control: TfrxMemoView
           Left = 109.606370000000000000
-          Top = 113.385900000000000000
+          Top = 113.385900000000100000
           Width = 400.630180000000000000
           Height = 18.897650000000000000
           DataField = 'Control'

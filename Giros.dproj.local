@@ -17,8 +17,11 @@
     <Transaction>2023/02/05 07:07:29.000.665,=D:\Desarrollo\Codigos\Delphi\Giros_Saint\Unit1.pas</Transaction>
     <Transaction>2023/02/05 07:43:47.000.476,D:\Desarrollo\Codigos\Delphi\Giros_Saint\Unit1.pas=D:\Desarrollo\Codigos\Delphi\Giros_Saint\uClases.pas</Transaction>
     <Transaction>2023/04/01 09:02:42.000.729,=D:\Desarrollo\Codigos\Delphi\Giros_Saint\Unit1.pas</Transaction>
-    <Transaction>2023/04/01 10:26:22.000.722,D:\Desarrollo\Codigos\Delphi\Giros_Saint\uCatalogo.dfm=D:\Desarrollo\Codigos\Delphi\Giros_Saint\Unit1.dfm</Transaction>
     <Transaction>2023/04/01 10:26:22.000.722,D:\Desarrollo\Codigos\Delphi\Giros_Saint\uCatalogo.pas=D:\Desarrollo\Codigos\Delphi\Giros_Saint\Unit1.pas</Transaction>
+    <Transaction>2023/04/01 10:26:22.000.722,D:\Desarrollo\Codigos\Delphi\Giros_Saint\uCatalogo.dfm=D:\Desarrollo\Codigos\Delphi\Giros_Saint\Unit1.dfm</Transaction>
+    <Transaction>2023/05/01 14:57:19.000.969,=D:\Desarrollo\Codigos\Delphi\Giros_Saint\Unit1.pas</Transaction>
+    <Transaction>2023/05/01 20:16:34.000.541,D:\Desarrollo\Codigos\Delphi\Giros_Saint\uReportePagos.pas=D:\Desarrollo\Codigos\Delphi\Giros_Saint\Unit1.pas</Transaction>
+    <Transaction>2023/05/01 20:16:34.000.541,D:\Desarrollo\Codigos\Delphi\Giros_Saint\uReportePagos.dfm=D:\Desarrollo\Codigos\Delphi\Giros_Saint\Unit1.dfm</Transaction>
   </Transactions>
 	<ProjectSortOrder AutoSort="0" SortType="0">
     <File Path="..\..\Delphi"/>
@@ -32,5 +35,7 @@
     <File Path="uClases.pas"/>
     <File Path="uPrincipal.pas"/>
     <File Path="uPrincipal.dfm"/>
+    <File Path="uReportePagos.pas"/>
+    <File Path="uReportePagos.dfm"/>
   </ProjectSortOrder>
 </BorlandProject>

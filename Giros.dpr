@@ -8,7 +8,8 @@ uses
   uClases in 'uClases.pas',
   Vcl.Themes,
   Vcl.Styles,
-  uCatalogo in 'uCatalogo.pas' {frmCatalogo};
+  uCatalogo in 'uCatalogo.pas' {frmCatalogo},
+  uReportePagos in 'uReportePagos.pas' {frmReportePagos};
 
 {$R *.res}
 
@@ -20,5 +21,6 @@ begin
   Application.CreateForm(TfrmPrincipal, frmPrincipal);
   Application.CreateForm(TFormConfiguradorDB, FormConfiguradorDB);
   Application.CreateForm(TfrmCatalogo, frmCatalogo);
+  Application.CreateForm(TfrmReportePagos, frmReportePagos);
   Application.Run;
 end.

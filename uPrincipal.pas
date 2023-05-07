@@ -72,6 +72,9 @@ type
     Label17: TLabel;
     txtReferencia: TEdit;
     Label18: TLabel;
+    Button1: TButton;
+    txtRecibo: TEdit;
+    Label19: TLabel;
 
     function fxExisteCliente(Codigo: string): Boolean;
     function fxNombreCliente(Codigo: string): String;
@@ -82,6 +85,8 @@ type
     function fxCalcularMontoPago: String;
     function fxBuscarProximoNumeroPago: Integer;
     function fxCrearNumeroControlPago: string;
+    function fxEsReciboValido(Recibo: string): Boolean;
+    function fxEsPagoValido: Boolean;
 
     procedure txtMontoKeyPress(Sender: TObject; var Key: Char);
     procedure FormCreate(Sender: TObject);
@@ -113,6 +118,11 @@ type
     procedure txtTasaChange(Sender: TObject);
     procedure txtMontoPagoKeyPress(Sender: TObject; var Key: Char);
     procedure txtTasaKeyPress(Sender: TObject; var Key: Char);
+    procedure txtReciboKeyPress(Sender: TObject; var Key: Char);
+    procedure txtReciboExit(Sender: TObject);
+    procedure Button1Click(Sender: TObject);
+    procedure TabSheet2ContextPopup(Sender: TObject; MousePos: TPoint;
+      var Handled: Boolean);
 
   private
     { Private declarations }
@@ -135,7 +145,7 @@ var
 
 implementation
 
-  uses UComun, UConfiguradorDB, uCatalogo;
+  uses UComun, UConfiguradorDB, uCatalogo, uReportePagos;
 
 {$R *.dfm}
 //------------------------------------------------------------------------------
@@ -245,6 +255,17 @@ begin
   key := SoloDecimalEnCaja(txtMontoPago, Key);
 end;
 //------------------------------------------------------------------------------
+procedure TfrmPrincipal.txtReciboExit(Sender: TObject);
+begin
+  txtRecibo.Text := StringReplace(txtRecibo.Text,SeparadorDecimal,'',[rfReplaceAll]);
+  txtRecibo.Text := Derecha('000000'+txtRecibo.Text,6);
+end;
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.txtReciboKeyPress(Sender: TObject; var Key: Char);
+begin
+  Key := SoloDecimalEnCaja(txtReferencia, Key);
+end;
+//------------------------------------------------------------------------------
 procedure TfrmPrincipal.txtRifChange(Sender: TObject);
 begin
   bClienteEncontrado := fxExisteCliente(txtRif.Text);
@@ -290,6 +311,7 @@ begin
   dtpVencimiento.Enabled := True;
   lblGiroInvalido.Caption := 'Cuota Invalida';
   lblGiroInvalido.Visible := False;
+  txtMontoCuota.Text := FormatearNumero2d('0');
 
   txtClientePago.Text := EmptyStr;
   txtNombreClientePago.Text := EmptyStr;
@@ -526,7 +548,7 @@ end;
 procedure TfrmPrincipal.rbPagoDolaresClick(Sender: TObject);
 begin
   cmbCtaBan.Text := EmptyStr;
-  cmbCtaBan.Enabled := False;
+  cmbCtaBan.Enabled := True;
   txtTasa.Text := FormatearNumero2d('1');
   txtTasa.Enabled := False;
   txtPago.Text := FormatearNumero2d('0');
@@ -535,7 +557,7 @@ begin
   txtMontoPago.Enabled := True;
   txtMontoPago.SetFocus;
   txtReferencia.Text := EmptyStr;
-  txtReferencia.Enabled := False;
+  txtReferencia.Enabled := True;
   FormaPago := enumFormaPago.Dolares;
 end;
 //------------------------------------------------------------------------------
@@ -547,6 +569,12 @@ begin
   dMontoCuota := Ceil(dMonto/iGiros);
   txtMontoCuota.Text := FormatearNumero2d(FloatToStr(dMontoCuota));
 end;
+procedure TfrmPrincipal.TabSheet2ContextPopup(Sender: TObject; MousePos: TPoint;
+  var Handled: Boolean);
+begin
+
+end;
+
 //------------------------------------------------------------------------------
 procedure TfrmPrincipal.btnCalcularClick(Sender: TObject);
 begin
@@ -565,7 +593,6 @@ var
 
 begin
   GridDeudas.StartLoadingStatus('Calculando pagos de cuotas.');
-
   Tabla := '##_' + GenerarCadenaAleatoria(8);
 
   if ExisteTablaSQL(Tabla, strConexionPrincipal, True) then
@@ -746,9 +773,9 @@ begin
     QueryGiros.Parameters.ParamByName('Document').Value := aGiros[I].NumeroFactura + ' ' + aGiros[I].NumeroD + IntToStr(Length(aGiros));
     QueryGiros.ExecSQL;
   End;
+  InicializarVariables;
   ShowMessage('Se ha insertado correctamente la informacion.');
 
-  Application.Terminate;
 end;
 //------------------------------------------------------------------------------
 procedure TfrmPrincipal.btnGuardarPagoClick(Sender: TObject);
@@ -756,15 +783,34 @@ var
   SQL     : string;
   Numero  : Integer;
   Control : string;
+  sRecibo : string;
   I       : Integer;
 begin
+  if not fxEsPagoValido then
+  begin
+    ShowMessage('Por favor verifique que todos los datos necesarios esten bien registrados.');
+    exit;
+  end;
+
+  if (txtRecibo.Text <> EmptyStr) then
+  begin
+    sRecibo := Derecha('000000'+txtRecibo.Text,6);
+    if not fxEsReciboValido(sRecibo) then
+    begin
+      ShowMessage('Esta ingresando un numero de recibo ya ingresado anteriormente');
+      Abort;
+    end;
+  end;
+
+  GridDeudas.StartLoadingStatus('Guardando informacion de pagos.');
   btnCalcularPagos.Click;
   Numero := fxBuscarProximoNumeroPago;
   Control := fxCrearNumeroControlPago;
+
   SQL := 'INSERT INTO dbo.ENCABEZADO_PAGOS (Descripcion, Fecha, Monto,  ' +
-         'IDCliente, Control, TipoMoneda, Numero, Tasa, CodigoBanco, MontoBs) ' +
+         'IDCliente, Control, TipoMoneda, Numero, Tasa, CodigoBanco, MontoBs, Recibo) ' +
          'VALUES (:Descripcion, :Fecha,  :Monto,  :IDCliente, ' +
-         ':Control, :TipoMoneda, :Numero, :Tasa, :CodigoBanco, :MontoBs)';
+         ':Control, :TipoMoneda, :Numero, :Tasa, :CodigoBanco, :MontoBs, :Recibo)';
   QueryFunciones.SQL.Clear;
   QueryFunciones.SQL.Text := SQL;
   QueryFunciones.Parameters.ParamByName('Descripcion').Value := txtObservacion.text;
@@ -774,9 +820,11 @@ begin
   QueryFunciones.Parameters.ParamByName('Control').Value := Control;
   QueryFunciones.Parameters.ParamByName('TipoMoneda').Value := Integer(FormaPago);
   QueryFunciones.Parameters.ParamByName('Numero').Value := Numero;
-  QueryFunciones.Parameters.ParamByName('Tasa').Value := EditToFloat(txtTasa.Text) ;
-  QueryFunciones.Parameters.ParamByName('CodigoBanco').Value := cmbCtaBan.KeyField;
-  QueryFunciones.Parameters.ParamByName('MontoBs').Value := EditToFloat(txtMontoPago.Text) ;
+  QueryFunciones.Parameters.ParamByName('Tasa').Value := EditToFloat(txtTasa.Text);
+  QueryFunciones.Parameters.ParamByName('CodigoBanco').Value := cmbCtaBan.KeyValue;
+  QueryFunciones.Parameters.ParamByName('MontoBs').Value := EditToFloat(txtMontoPago.Text);
+  QueryFunciones.Parameters.ParamByName('Recibo').Value := sRecibo;
+
   QueryFunciones.ExecSQL;
 
   SQL := 'INSERT INTO SAACXC (CodSucu, CodClie, FechaV, NumeroD, NumeroF, Monto,' +
@@ -848,12 +896,18 @@ begin
   end;
 
   InicializarVariables;
+  GridDeudas.FinishLoadingStatus();
   ShowMessage('Se ha registrado el pago de manera exitosa bajo el numero de control ' + Control);
 end;
 //------------------------------------------------------------------------------
 procedure TfrmPrincipal.btnImprimirClick(Sender: TObject);
 begin
   frmCatalogo.ShowModal;
+end;
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.Button1Click(Sender: TObject);
+begin
+  frmReportePagos.ShowModal;
 end;
 //------------------------------------------------------------------------------
 procedure TfrmPrincipal.CalcularCuotas;
@@ -1184,6 +1238,31 @@ begin
   sNumero := Format('%.4D',[iNumero]);
 
   Result := IntToStr(iAno)+Format('%.2D',[iMes])+'-'+sNumero;
-//------------------------------------------------------------------------------
 end;
+//------------------------------------------------------------------------------
+function TfrmPrincipal.fxEsReciboValido(Recibo: string): Boolean;
+var
+  SQL : string;
+begin
+  SQL := 'SELECT COUNT(*) AS Cont FROM dbo.ENCABEZADO_PAGOS WHERE Recibo = :Recibo ';
+  QueryFunciones.Close;
+  QueryFunciones.SQL.Clear;
+  QueryFunciones.SQL.Text := SQL;
+  QueryFunciones.Parameters.ParamByName('Recibo').Value := Recibo;
+  QueryFunciones.Open;
+  Result := (QueryFunciones.FieldByName('Cont').Value = 0);
+  QueryFunciones.Close;
+end;
+//------------------------------------------------------------------------------
+function TfrmPrincipal.fxEsPagoValido;
+begin
+  Result := False;
+  if txtClientePago.Text = EmptyStr then exit;
+  if txtNombreClientePago.Text = EmptyStr then exit;
+  if EditToFloat(txtMontoPago.Text) = 0 then exit;
+  if EditToFloat(txtTasa.Text) = 0 then exit;
+  if EditToFloat(txtPago.Text) = 0 then exit;
+  Result := True;
+end;
+//------------------------------------------------------------------------------
 end.

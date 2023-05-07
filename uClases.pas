@@ -55,6 +55,7 @@ type
   End;
 
   enumFormaPago = (Dolares, Bolivares);
+  enumFiltroPago  = (Nombre, Fecha, NombreYFecha);
 
 implementation
 

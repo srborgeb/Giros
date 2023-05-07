@@ -3,7 +3,7 @@ object frmPrincipal: TfrmPrincipal
   Top = 0
   BorderStyle = bsToolWindow
   Caption = 'Calculo de Giros '
-  ClientHeight = 586
+  ClientHeight = 584
   ClientWidth = 937
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
@@ -23,7 +23,7 @@ object frmPrincipal: TfrmPrincipal
     Top = 8
     Width = 921
     Height = 569
-    ActivePage = TabSheet2
+    ActivePage = TabSheet1
     TabOrder = 0
     object TabSheet1: TTabSheet
       Caption = 'Registro de Giros'
@@ -323,6 +323,7 @@ object frmPrincipal: TfrmPrincipal
     object TabSheet2: TTabSheet
       Caption = 'Registro de Pagos'
       ImageIndex = 1
+      OnContextPopup = TabSheet2ContextPopup
       object GroupBox1: TGroupBox
         Left = 9
         Top = 5
@@ -451,8 +452,8 @@ object frmPrincipal: TfrmPrincipal
         Enabled = False
         TabOrder = 3
         object Label13: TLabel
-          Left = 193
-          Top = 55
+          Left = 17
+          Top = 58
           Width = 27
           Height = 13
           Caption = 'Nota:'
@@ -472,8 +473,8 @@ object frmPrincipal: TfrmPrincipal
           Caption = 'Tasa'
         end
         object Label15: TLabel
-          Left = 17
-          Top = 55
+          Left = 683
+          Top = 58
           Width = 24
           Height = 13
           Caption = 'Total'
@@ -505,9 +506,16 @@ object frmPrincipal: TfrmPrincipal
           Height = 13
           Caption = 'Referencia'
         end
+        object Label19: TLabel
+          Left = 523
+          Top = 58
+          Width = 32
+          Height = 13
+          Caption = 'Recibo'
+        end
         object txtPago: TEdit
-          Left = 51
-          Top = 52
+          Left = 717
+          Top = 55
           Width = 73
           Height = 21
           Alignment = taRightJustify
@@ -515,16 +523,16 @@ object frmPrincipal: TfrmPrincipal
           Text = '0'
         end
         object txtObservacion: TEdit
-          Left = 226
-          Top = 52
-          Width = 559
+          Left = 50
+          Top = 55
+          Width = 446
           Height = 21
           MaxLength = 180
           TabOrder = 1
         end
         object btnCalcularPagos: TBitBtn
           Left = 805
-          Top = 52
+          Top = 55
           Width = 75
           Height = 21
           Caption = 'Calcular'
@@ -532,7 +540,7 @@ object frmPrincipal: TfrmPrincipal
           OnClick = btnCalcularPagosClick
         end
         object cmbCtaBan: TDBLookupComboboxEh
-          Left = 242
+          Left = 235
           Top = 23
           Width = 177
           Height = 21
@@ -602,6 +610,25 @@ object frmPrincipal: TfrmPrincipal
           TabOrder = 8
           OnChange = txtMontoPagoChange
         end
+        object txtRecibo: TEdit
+          Left = 573
+          Top = 55
+          Width = 87
+          Height = 21
+          Alignment = taRightJustify
+          TabOrder = 9
+          OnExit = txtReciboExit
+          OnKeyPress = txtReciboKeyPress
+        end
+      end
+      object Button1: TButton
+        Left = 521
+        Top = 496
+        Width = 145
+        Height = 42
+        Caption = 'Imprimir'
+        TabOrder = 4
+        OnClick = Button1Click
       end
     end
   end
@@ -616,7 +643,7 @@ object frmPrincipal: TfrmPrincipal
     Top = 516
   end
   object tData: TADOTable
-    Left = 232
+    Left = 256
     Top = 516
   end
   object QueryGiros: TADOQuery

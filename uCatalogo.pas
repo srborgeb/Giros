@@ -33,12 +33,12 @@ implementation
   uses uPrincipal, UComun;
 
 {$R *.dfm}
-
+//------------------------------------------------------------------------------
 procedure TfrmCatalogo.FormCreate(Sender: TObject);
 begin
   CentrarFormulario(Self);
 end;
-
+//------------------------------------------------------------------------------
 procedure TfrmCatalogo.FormShow(Sender: TObject);
 var
   SQL   : string;
@@ -96,7 +96,7 @@ begin
   Grid.DataSource := DS;
   DS.DataSet := Query;
 end;
-
+//------------------------------------------------------------------------------
 procedure TfrmCatalogo.GridCellClick(Column: TColumnEh);
 begin
   if DS.DataSet.RecordCount = 0 then
@@ -115,7 +115,6 @@ begin
   tReporte.Filtered := True;
 
   FR.ShowReport();
-
 end;
-
+//------------------------------------------------------------------------------
 end.
