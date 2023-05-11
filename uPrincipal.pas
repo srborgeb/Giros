@@ -87,6 +87,7 @@ type
     function fxCrearNumeroControlPago: string;
     function fxEsReciboValido(Recibo: string): Boolean;
     function fxEsPagoValido: Boolean;
+    function fxNumeroUnicoPAGO(Control: string): Integer;
 
     procedure txtMontoKeyPress(Sender: TObject; var Key: Char);
     procedure FormCreate(Sender: TObject);
@@ -599,7 +600,7 @@ begin
     EliminarTablaSQL(Tabla, strConexionPrincipal);
 
   SQL := 'CREATE TABLE ' + Tabla + ' ([NroUnico] [INT] NOT NULL, ' +
-                                     '[FechaV] [DATE] NOT NULL, ' +
+                                     '[FechaV] [DATETIME] NOT NULL, ' +
                                      '[NumeroD] [VARCHAR](60) NOT NULL, ' +
                                      '[Preview] [NUMERIC](24, 2) NOT NULL, ' +
                                      '[Monto] [NUMERIC](24, 2) NOT NULL, ' +
@@ -782,6 +783,7 @@ procedure TfrmPrincipal.btnGuardarPagoClick(Sender: TObject);
 var
   SQL     : string;
   Numero  : Integer;
+  Registro: integer;
   Control : string;
   sRecibo : string;
   I       : Integer;
@@ -838,11 +840,11 @@ begin
   QueryFunciones.Parameters.ParamByName('CodSucu').Value := '00000';
   QueryFunciones.Parameters.ParamByName('Rif').Value := txtClientePago.Text;
   QueryFunciones.Parameters.ParamByName('FechaV').Value := Now;
-  QueryFunciones.Parameters.ParamByName('NumeroD').Value := EmptyStr;
+  QueryFunciones.Parameters.ParamByName('NumeroD').Value := sRecibo;
   QueryFunciones.Parameters.ParamByName('NumeroF').Value := EmptyStr;
-  QueryFunciones.Parameters.ParamByName('Monto').Value := EditToFloat(txtMonto.Text);
+  QueryFunciones.Parameters.ParamByName('Monto').Value := EditToFloat(txtPago.Text);
   QueryFunciones.Parameters.ParamByName('Saldo').Value := 0;
-  QueryFunciones.Parameters.ParamByName('MontoNeto').Value := EditToFloat(txtMonto.Text);
+  QueryFunciones.Parameters.ParamByName('MontoNeto').Value := EditToFloat(txtPago.Text);
   QueryFunciones.Parameters.ParamByName('TipoCXC').Value := 41;
   QueryFunciones.Parameters.ParamByName('CodEsta').Value := 'PCAGUIT';
   QueryFunciones.Parameters.ParamByName('CodUsua').Value := '001';
@@ -857,18 +859,21 @@ begin
   QueryFunciones.Parameters.ParamByName('Document').Value := txtReferencia.Text;
   QueryFunciones.ExecSQL;
 
+  Registro := fxNumeroUnicoPAGO(Control);
+
   for I := 0 to Length(aPagos)-1 do
   begin
-    SQL := 'INSERT INTO dbo.SAPAGCXC (CodSucu, NroPpal, TipoCxc, MontoDocA, ' +
+    SQL := 'INSERT INTO dbo.SAPAGCXC (CodSucu, NroPpal, NroRegi, TipoCxc, MontoDocA, ' +
            'Monto, Comision, NumeroD, Descrip, FechaE, FechaO, EsReten, BaseReten, ' +
            'CodOper, CodRete, BaseImpo, TExento, MtoTax, RetenIVA) ' +
-           'VALUES (:CodSucu, :NroPpal, :TipoCxc, :MontoDocA, :Monto, :Comision, ' +
+           'VALUES (:CodSucu, :NroPpal, :NroRegi, :TipoCxc, :MontoDocA, :Monto, :Comision, ' +
            ':NumeroD, :Descrip, :FechaE, :FechaO, :EsReten, :BaseReten, :CodOper, :CodRete, ' +
            ':BaseImpo, :TExento, :MtoTax, :RetenIVA)';
     QueryFunciones.SQL.Clear;
     QueryFunciones.SQL.Text := SQL;
     QueryFunciones.Parameters.ParamByName('CodSucu').Value :=  '00000';
-    QueryFunciones.Parameters.ParamByName('NroPpal').Value :=  aPagos[I].NroUnico;
+    QueryFunciones.Parameters.ParamByName('NroPpal').Value :=  Registro;
+    QueryFunciones.Parameters.ParamByName('NroRegi').Value :=  aPagos[I].NroUnico;
     QueryFunciones.Parameters.ParamByName('TipoCxc').Value :=  aPagos[I].TipoCXC;
     QueryFunciones.Parameters.ParamByName('MontoDocA').Value :=  aPagos[I].Saldo;
     QueryFunciones.Parameters.ParamByName('Monto').Value :=  aPagos[I].Saldo-aPagos[I].Preview;
@@ -1254,6 +1259,20 @@ begin
   QueryFunciones.Close;
 end;
 //------------------------------------------------------------------------------
+function TfrmPrincipal.fxNumeroUnicoPAGO(Control: string): Integer;
+var
+  SQL : string;
+begin
+  SQL := 'SELECT NroUnico FROM dbo.SAACXC WHERE Notas1 = :Valor ';
+  QueryFunciones.Close;
+  QueryFunciones.SQL.Clear;
+  QueryFunciones.SQL.Text := SQL;
+  QueryFunciones.Parameters.ParamByName('Valor').Value := Control;
+  QueryFunciones.Open;
+  Result := QueryFunciones.FieldByName('NroUnico').Value;
+  QueryFunciones.Close;
+end;
+//------------------------------------------------------------------------------
 function TfrmPrincipal.fxEsPagoValido;
 begin
   Result := False;
@@ -1262,6 +1281,7 @@ begin
   if EditToFloat(txtMontoPago.Text) = 0 then exit;
   if EditToFloat(txtTasa.Text) = 0 then exit;
   if EditToFloat(txtPago.Text) = 0 then exit;
+  if cmbCtaBan.KeyValue = Null then exit;
   Result := True;
 end;
 //------------------------------------------------------------------------------

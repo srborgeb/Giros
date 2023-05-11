@@ -23,7 +23,7 @@ object frmPrincipal: TfrmPrincipal
     Top = 8
     Width = 921
     Height = 569
-    ActivePage = TabSheet1
+    ActivePage = TabSheet2
     TabOrder = 0
     object TabSheet1: TTabSheet
       Caption = 'Registro de Giros'

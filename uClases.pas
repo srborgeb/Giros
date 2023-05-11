@@ -56,6 +56,7 @@ type
 
   enumFormaPago = (Dolares, Bolivares);
   enumFiltroPago  = (Nombre, Fecha, NombreYFecha);
+  enumTipoReportePagos = (Recibo, FechaNombre);
 
 implementation
 
