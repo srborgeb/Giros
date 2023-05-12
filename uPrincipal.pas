@@ -75,6 +75,8 @@ type
     Button1: TButton;
     txtRecibo: TEdit;
     Label19: TLabel;
+    dtpFechaPago: TDateTimePicker;
+    Label20: TLabel;
 
     function fxExisteCliente(Codigo: string): Boolean;
     function fxNombreCliente(Codigo: string): String;
@@ -810,9 +812,9 @@ begin
   Control := fxCrearNumeroControlPago;
 
   SQL := 'INSERT INTO dbo.ENCABEZADO_PAGOS (Descripcion, Fecha, Monto,  ' +
-         'IDCliente, Control, TipoMoneda, Numero, Tasa, CodigoBanco, MontoBs, Recibo) ' +
+         'IDCliente, Control, TipoMoneda, Numero, Tasa, CodigoBanco, MontoBs, Recibo, FechaPago) ' +
          'VALUES (:Descripcion, :Fecha,  :Monto,  :IDCliente, ' +
-         ':Control, :TipoMoneda, :Numero, :Tasa, :CodigoBanco, :MontoBs, :Recibo)';
+         ':Control, :TipoMoneda, :Numero, :Tasa, :CodigoBanco, :MontoBs, :Recibo, :FechaPago)';
   QueryFunciones.SQL.Clear;
   QueryFunciones.SQL.Text := SQL;
   QueryFunciones.Parameters.ParamByName('Descripcion').Value := txtObservacion.text;
@@ -826,6 +828,7 @@ begin
   QueryFunciones.Parameters.ParamByName('CodigoBanco').Value := cmbCtaBan.KeyValue;
   QueryFunciones.Parameters.ParamByName('MontoBs').Value := EditToFloat(txtMontoPago.Text);
   QueryFunciones.Parameters.ParamByName('Recibo').Value := sRecibo;
+  QueryFunciones.Parameters.ParamByName('FechaPago').Value := dtpFechaPago.DateTime;
 
   QueryFunciones.ExecSQL;
 

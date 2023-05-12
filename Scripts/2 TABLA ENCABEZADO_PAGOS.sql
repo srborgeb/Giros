@@ -1,4 +1,4 @@
-/****** Object:  Table [dbo].[ENCABEZADO_PAGOS]    Script Date: 05/05/2023 06:59:36 a. m. ******/
+/****** Object:  Table [dbo].[ENCABEZADO_PAGOS]    Script Date: 11/05/2023 09:18:20 p. m. ******/
 SET ANSI_NULLS ON
 GO
 
@@ -18,6 +18,7 @@ CREATE TABLE [dbo].[ENCABEZADO_PAGOS](
 	[CodigoBanco] [VARCHAR](30) NOT NULL,
 	[MontoBs] [NCHAR](10) NOT NULL,
 	[Recibo] [VARCHAR](10) NULL,
+	[FechaPago] [DATETIME] NULL,
  CONSTRAINT [PK_ENCABEZADO_PAGOS] PRIMARY KEY CLUSTERED 
 (
 	[ID] ASC

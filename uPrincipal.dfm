@@ -507,11 +507,18 @@ object frmPrincipal: TfrmPrincipal
           Caption = 'Referencia'
         end
         object Label19: TLabel
-          Left = 523
+          Left = 546
           Top = 58
           Width = 32
           Height = 13
           Caption = 'Recibo'
+        end
+        object Label20: TLabel
+          Left = 369
+          Top = 58
+          Width = 56
+          Height = 13
+          Caption = 'Fecha Pago'
         end
         object txtPago: TEdit
           Left = 717
@@ -525,7 +532,7 @@ object frmPrincipal: TfrmPrincipal
         object txtObservacion: TEdit
           Left = 50
           Top = 55
-          Width = 446
+          Width = 296
           Height = 21
           MaxLength = 180
           TabOrder = 1
@@ -611,14 +618,23 @@ object frmPrincipal: TfrmPrincipal
           OnChange = txtMontoPagoChange
         end
         object txtRecibo: TEdit
-          Left = 573
+          Left = 596
           Top = 55
-          Width = 87
+          Width = 68
           Height = 21
           Alignment = taRightJustify
           TabOrder = 9
           OnExit = txtReciboExit
           OnKeyPress = txtReciboKeyPress
+        end
+        object dtpFechaPago: TDateTimePicker
+          Left = 441
+          Top = 58
+          Width = 87
+          Height = 18
+          Date = 45057.812031805560000000
+          Time = 45057.812031805560000000
+          TabOrder = 10
         end
       end
       object Button1: TButton

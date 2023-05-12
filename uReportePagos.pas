@@ -39,6 +39,8 @@ type
     procedure rgTipoFiltroExit(Sender: TObject);
     procedure btnConsultarClick(Sender: TObject);
     procedure rgTipoReportePagoClick(Sender: TObject);
+    procedure txtReciboExit(Sender: TObject);
+    procedure txtReciboKeyPress(Sender: TObject; var Key: Char);
   private
     { Private declarations }
   public
@@ -205,6 +207,17 @@ begin
   end;
 end;
 //------------------------------------------------------------------------------
+procedure TfrmReportePagos.txtReciboExit(Sender: TObject);
+begin
+  txtRecibo.Text := StringReplace(txtRecibo.Text,SeparadorDecimal,'',[rfReplaceAll]);
+  txtRecibo.Text := Derecha('000000'+txtRecibo.Text,6);
+end;
+//------------------------------------------------------------------------------
+procedure TfrmReportePagos.txtReciboKeyPress(Sender: TObject; var Key: Char);
+begin
+  key := SoloDecimalEnCaja(txtRecibo, Key);
+end;
+//------------------------------------------------------------------------------
 procedure TfrmReportePagos.rgTipoFiltroClick(Sender: TObject);
 begin
   if TipoReporte = enumTipoReportePagos.Recibo then
@@ -274,7 +287,7 @@ begin
 
     if FiltroPago = enumFiltroPago.NombreYFecha then
     begin
-      if cmbCliente.KeyValue = EmptyParam then
+      if cmbCliente.KeyValue = Null then
       begin
         ShowMessage('Por favor vericar que tenga un cliente seleccionado');
         exit;
