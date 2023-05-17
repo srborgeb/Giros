@@ -137,6 +137,7 @@ object frmReportePagos: TfrmReportePagos
     Top = 155
   end
   object tReporte: TADOTable
+    Active = True
     ConnectionString = 
       'Provider=SQLOLEDB.1;Integrated Security=SSPI;Persist Security In' +
       'fo=False;Initial Catalog=Aguti;Data Source=LAPTOPSIDNEY\SQL2016'
@@ -1091,7 +1092,7 @@ object frmReportePagos: TfrmReportePagos
     PrintOptions.Printer = 'Default'
     PrintOptions.PrintOnSheet = 0
     ReportOptions.CreateDate = 45049.804967997700000000
-    ReportOptions.LastChange = 45057.892390254630000000
+    ReportOptions.LastChange = 45062.866539386600000000
     ScriptLanguage = 'PascalScript'
     ScriptText.Strings = (
       'begin'
@@ -1243,7 +1244,7 @@ object frmReportePagos: TfrmReportePagos
         object Memo3: TfrxMemoView
           Align = baCenter
           Left = 171.445068500000000000
-          Top = 3.141619999999989000
+          Top = 3.141619999999990000
           Width = 397.519790000000000000
           Height = 26.456710000000000000
           Font.Charset = DEFAULT_CHARSET
@@ -1258,7 +1259,7 @@ object frmReportePagos: TfrmReportePagos
         end
         object Memo4: TfrxMemoView
           Left = 11.445068500000000000
-          Top = 45.141619999999990000
+          Top = 45.141620000000000000
           Width = 70.519790000000000000
           Height = 18.456710000000000000
           Font.Charset = DEFAULT_CHARSET
@@ -1272,7 +1273,7 @@ object frmReportePagos: TfrmReportePagos
         end
         object Memo5: TfrxMemoView
           Left = 11.000000000000000000
-          Top = 64.141619999999990000
+          Top = 64.141620000000000000
           Width = 70.519790000000000000
           Height = 18.456710000000000000
           Font.Charset = DEFAULT_CHARSET
@@ -1286,7 +1287,7 @@ object frmReportePagos: TfrmReportePagos
         end
         object Memo6: TfrxMemoView
           Left = 11.000000000000000000
-          Top = 83.141619999999990000
+          Top = 83.141620000000000000
           Width = 70.519790000000000000
           Height = 18.456710000000000000
           Font.Charset = DEFAULT_CHARSET
@@ -1314,7 +1315,7 @@ object frmReportePagos: TfrmReportePagos
         end
         object Memo13: TfrxMemoView
           Left = 82.500000000000000000
-          Top = 45.141619999999990000
+          Top = 45.141620000000000000
           Width = 9.519790000000000000
           Height = 18.456710000000000000
           Font.Charset = DEFAULT_CHARSET
@@ -1328,7 +1329,7 @@ object frmReportePagos: TfrmReportePagos
         end
         object Memo15: TfrxMemoView
           Left = 82.000000000000000000
-          Top = 64.141619999999990000
+          Top = 64.141620000000000000
           Width = 9.519790000000000000
           Height = 18.456710000000000000
           Font.Charset = DEFAULT_CHARSET
@@ -1342,7 +1343,7 @@ object frmReportePagos: TfrmReportePagos
         end
         object Memo16: TfrxMemoView
           Left = 82.000000000000000000
-          Top = 83.141619999999990000
+          Top = 83.141620000000000000
           Width = 9.519790000000000000
           Height = 18.456710000000000000
           Font.Charset = DEFAULT_CHARSET
@@ -1385,7 +1386,7 @@ object frmReportePagos: TfrmReportePagos
         end
         object frxDBDataset1NombreCliente: TfrxMemoView
           Left = 92.666666670000000000
-          Top = 45.474953330000010000
+          Top = 45.474953330000000000
           Width = 400.630180000000000000
           Height = 18.897650000000000000
           DataField = 'NombreCliente'
@@ -1419,7 +1420,7 @@ object frmReportePagos: TfrmReportePagos
         end
         object frxDBDataset1Recibo: TfrxMemoView
           Left = 92.000000000000000000
-          Top = 83.141619999999990000
+          Top = 83.141620000000000000
           Width = 79.370130000000000000
           Height = 18.897650000000000000
           DataField = 'Recibo'
@@ -1656,10 +1657,10 @@ object frmReportePagos: TfrmReportePagos
         end
         object frxDBDataset1Notas1: TfrxMemoView
           Left = 3.157894740000000000
-          Top = 0.617207889999974700
+          Top = 0.617207890000000000
           Width = 96.945969470000000000
           Height = 18.897650000000000000
-          DataField = 'Notas1'
+          DataField = 'Referencia'
           DataSet = frDataset
           DataSetName = 'frxDBDataset1'
           Font.Charset = DEFAULT_CHARSET
@@ -1668,12 +1669,12 @@ object frmReportePagos: TfrmReportePagos
           Font.Name = 'Segoe UI'
           Font.Style = []
           Memo.UTF8W = (
-            '[frxDBDataset1."Notas1"]')
+            '[frxDBDataset1."Referencia"]')
           ParentFont = False
         end
         object frxDBDataset1FechaV: TfrxMemoView
           Left = 427.894736840000000000
-          Top = 0.617207889999974700
+          Top = 0.617207889999975000
           Width = 143.622140000000000000
           Height = 18.897650000000000000
           DataField = 'FechaV'
@@ -1692,7 +1693,7 @@ object frmReportePagos: TfrmReportePagos
         end
         object frxDBDataset1MontoCuota: TfrxMemoView
           Left = 619.824561410000000000
-          Top = 0.617207889999974700
+          Top = 0.617207889999975000
           Width = 118.972382630000000000
           Height = 18.897650000000000000
           DataField = 'MontoCuota'

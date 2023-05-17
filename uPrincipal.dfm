@@ -25,6 +25,7 @@ object frmPrincipal: TfrmPrincipal
     Height = 569
     ActivePage = TabSheet2
     TabOrder = 0
+    OnChange = PageControl1Change
     object TabSheet1: TTabSheet
       Caption = 'Registro de Giros'
       object lblGiroInvalido: TLabel

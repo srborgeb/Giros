@@ -126,6 +126,7 @@ type
     procedure Button1Click(Sender: TObject);
     procedure TabSheet2ContextPopup(Sender: TObject; MousePos: TPoint;
       var Handled: Boolean);
+    procedure PageControl1Change(Sender: TObject);
 
   private
     { Private declarations }
@@ -216,6 +217,7 @@ begin
   else
     txtNombreClientePago.Text := EmptyStr;
   gbFactura.Enabled := bClienteEncontrado;
+  Application.ProcessMessages;
 end;
 //------------------------------------------------------------------------------
 procedure TfrmPrincipal.txtMontoCuotaChange(Sender: TObject);
@@ -531,6 +533,11 @@ procedure TfrmPrincipal.lstTipoCreditoChange(Sender: TObject);
 begin
   txtFactura.Text := fxCrearNumeroControl;
 end;
+procedure TfrmPrincipal.PageControl1Change(Sender: TObject);
+begin
+
+end;
+
 //------------------------------------------------------------------------------
 procedure TfrmPrincipal.rbPagoBolivaresClick(Sender: TObject);
 begin
