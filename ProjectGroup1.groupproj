@@ -1,0 +1,48 @@
+﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <PropertyGroup>
+        <ProjectGuid>{D4CB933E-2509-42B8-B850-05BD5ABA72AF}</ProjectGuid>
+    </PropertyGroup>
+    <ItemGroup>
+        <Projects Include="Giros.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="Consultor_Giros.dproj">
+            <Dependencies/>
+        </Projects>
+    </ItemGroup>
+    <ProjectExtensions>
+        <Borland.Personality>Default.Personality.12</Borland.Personality>
+        <Borland.ProjectType/>
+        <BorlandProject>
+            <Default.Personality/>
+        </BorlandProject>
+    </ProjectExtensions>
+    <Target Name="Giros">
+        <MSBuild Projects="Giros.dproj"/>
+    </Target>
+    <Target Name="Giros:Clean">
+        <MSBuild Projects="Giros.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="Giros:Make">
+        <MSBuild Projects="Giros.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="Consultor_Giros">
+        <MSBuild Projects="Consultor_Giros.dproj"/>
+    </Target>
+    <Target Name="Consultor_Giros:Clean">
+        <MSBuild Projects="Consultor_Giros.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="Consultor_Giros:Make">
+        <MSBuild Projects="Consultor_Giros.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="Build">
+        <CallTarget Targets="Giros;Consultor_Giros"/>
+    </Target>
+    <Target Name="Clean">
+        <CallTarget Targets="Giros:Clean;Consultor_Giros:Clean"/>
+    </Target>
+    <Target Name="Make">
+        <CallTarget Targets="Giros:Make;Consultor_Giros:Make"/>
+    </Target>
+    <Import Project="$(BDS)\Bin\CodeGear.Group.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Group.Targets')"/>
+</Project>
