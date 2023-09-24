@@ -675,7 +675,7 @@ object frmReportePagos: TfrmReportePagos
     PrintOptions.Printer = 'Default'
     PrintOptions.PrintOnSheet = 0
     ReportOptions.CreateDate = 45049.804967997700000000
-    ReportOptions.LastChange = 45056.908631481480000000
+    ReportOptions.LastChange = 45056.908631481500000000
     ScriptLanguage = 'PascalScript'
     ScriptText.Strings = (
       'begin'

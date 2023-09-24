@@ -1,10 +1,10 @@
 [Stats]
-EditorSecs=6497
-DesignerSecs=650
+EditorSecs=7382
+DesignerSecs=430
 InspectorSecs=594
-CompileSecs=64476
-OtherSecs=1616
+CompileSecs=92234
+OtherSecs=1448
 StartTime=05/02/2023 07:01:42 a. m. 
 RealKeys=0
 EffectiveKeys=0
-DebugSecs=13863
+DebugSecs=16978

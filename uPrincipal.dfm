@@ -3,8 +3,8 @@ object frmPrincipal: TfrmPrincipal
   Top = 0
   BorderStyle = bsToolWindow
   Caption = 'Calculo de Giros '
-  ClientHeight = 584
-  ClientWidth = 937
+  ClientHeight = 652
+  ClientWidth = 994
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
@@ -21,11 +21,10 @@ object frmPrincipal: TfrmPrincipal
   object PageControl1: TPageControl
     Left = 8
     Top = 8
-    Width = 921
-    Height = 569
+    Width = 978
+    Height = 636
     ActivePage = TabSheet2
     TabOrder = 0
-    OnChange = PageControl1Change
     object TabSheet1: TTabSheet
       Caption = 'Registro de Giros'
       object lblGiroInvalido: TLabel
@@ -45,7 +44,7 @@ object frmPrincipal: TfrmPrincipal
       object gbCliente: TGroupBox
         Left = 8
         Top = 8
-        Width = 893
+        Width = 951
         Height = 65
         Caption = 'Cliente'
         TabOrder = 0
@@ -81,7 +80,7 @@ object frmPrincipal: TfrmPrincipal
         object txtNombrecliente: TEdit
           Left = 361
           Top = 24
-          Width = 521
+          Width = 575
           Height = 21
           Enabled = False
           TabOrder = 1
@@ -90,12 +89,12 @@ object frmPrincipal: TfrmPrincipal
       object gbFactura: TGroupBox
         Left = 8
         Top = 79
-        Width = 893
+        Width = 951
         Height = 96
         Caption = 'Datos de factura/Giros'
         TabOrder = 1
         object Label3: TLabel
-          Left = 690
+          Left = 742
           Top = 27
           Width = 41
           Height = 13
@@ -109,28 +108,28 @@ object frmPrincipal: TfrmPrincipal
           Caption = 'Monto:'
         end
         object Label5: TLabel
-          Left = 241
+          Left = 256
           Top = 63
           Width = 38
           Height = 13
           Caption = 'Cuotas:'
         end
         object Label6: TLabel
-          Left = 409
+          Left = 443
           Top = 63
           Width = 63
           Height = 13
           Caption = 'Fecha Inicial:'
         end
         object Label7: TLabel
-          Left = 648
+          Left = 700
           Top = 63
           Width = 50
           Height = 13
           Caption = 'Valor Giro:'
         end
         object Label8: TLabel
-          Left = 377
+          Left = 387
           Top = 27
           Width = 43
           Height = 13
@@ -144,7 +143,7 @@ object frmPrincipal: TfrmPrincipal
           Caption = 'Tipo Credito:'
         end
         object txtFactura: TEdit
-          Left = 745
+          Left = 797
           Top = 24
           Width = 137
           Height = 21
@@ -154,7 +153,7 @@ object frmPrincipal: TfrmPrincipal
           TabOrder = 0
         end
         object spinGiros: TSpinEdit
-          Left = 285
+          Left = 300
           Top = 60
           Width = 45
           Height = 22
@@ -167,7 +166,7 @@ object frmPrincipal: TfrmPrincipal
           OnChange = spinGirosChange
         end
         object dtpVencimiento: TDateTimePicker
-          Left = 486
+          Left = 519
           Top = 60
           Width = 91
           Height = 21
@@ -186,7 +185,7 @@ object frmPrincipal: TfrmPrincipal
           OnKeyPress = txtMontoKeyPress
         end
         object txtMontoCuota: TEdit
-          Left = 712
+          Left = 764
           Top = 60
           Width = 81
           Height = 21
@@ -196,7 +195,7 @@ object frmPrincipal: TfrmPrincipal
           OnKeyPress = txtMontoCuotaKeyPress
         end
         object txtCodOper: TEdit
-          Left = 426
+          Left = 436
           Top = 24
           Width = 33
           Height = 21
@@ -205,7 +204,7 @@ object frmPrincipal: TfrmPrincipal
           TabOrder = 2
         end
         object btnCalcular: TBitBtn
-          Left = 807
+          Left = 859
           Top = 60
           Width = 75
           Height = 21
@@ -233,8 +232,8 @@ object frmPrincipal: TfrmPrincipal
       object Grid: TDBGridEh
         Left = 8
         Top = 181
-        Width = 893
-        Height = 304
+        Width = 951
+        Height = 367
         DataSource = DS
         DynProps = <>
         TabOrder = 2
@@ -303,19 +302,19 @@ object frmPrincipal: TfrmPrincipal
         end
       end
       object btnGuardar: TButton
-        Left = 756
-        Top = 491
+        Left = 814
+        Top = 554
         Width = 145
-        Height = 42
+        Height = 45
         Caption = 'Guardar'
         TabOrder = 3
         OnClick = btnGuardarClick
       end
       object btnImprimir: TButton
-        Left = 523
-        Top = 491
+        Left = 581
+        Top = 554
         Width = 145
-        Height = 42
+        Height = 48
         Caption = 'Imprimir'
         TabOrder = 4
         OnClick = btnImprimirClick
@@ -327,8 +326,8 @@ object frmPrincipal: TfrmPrincipal
       OnContextPopup = TabSheet2ContextPopup
       object GroupBox1: TGroupBox
         Left = 9
-        Top = 5
-        Width = 893
+        Top = 3
+        Width = 950
         Height = 65
         Caption = 'Cliente'
         TabOrder = 0
@@ -346,7 +345,7 @@ object frmPrincipal: TfrmPrincipal
           ParentFont = False
         end
         object Label11: TLabel
-          Left = 305
+          Left = 368
           Top = 27
           Width = 41
           Height = 13
@@ -362,7 +361,7 @@ object frmPrincipal: TfrmPrincipal
           OnChange = txtClientePagoChange
         end
         object txtNombreClientePago: TEdit
-          Left = 359
+          Left = 415
           Top = 24
           Width = 521
           Height = 21
@@ -371,10 +370,10 @@ object frmPrincipal: TfrmPrincipal
         end
       end
       object GridDeudas: TDBGridEh
-        Left = 9
-        Top = 175
-        Width = 893
-        Height = 313
+        Left = 15
+        Top = 248
+        Width = 952
+        Height = 300
         DynProps = <>
         TabOrder = 1
         Columns = <
@@ -436,18 +435,18 @@ object frmPrincipal: TfrmPrincipal
         end
       end
       object btnGuardarPago: TButton
-        Left = 757
-        Top = 496
+        Left = 814
+        Top = 554
         Width = 145
-        Height = 42
+        Height = 48
         Caption = 'Guardar'
         TabOrder = 2
         OnClick = btnGuardarPagoClick
       end
       object gbPagos: TGroupBox
         Left = 9
-        Top = 76
-        Width = 893
+        Top = 142
+        Width = 952
         Height = 93
         Caption = 'Pagos'
         Enabled = False
@@ -460,21 +459,21 @@ object frmPrincipal: TfrmPrincipal
           Caption = 'Nota:'
         end
         object Label12: TLabel
-          Left = 627
+          Left = 682
           Top = 26
           Width = 30
           Height = 13
           Caption = 'Monto'
         end
         object Label14: TLabel
-          Left = 771
+          Left = 826
           Top = 26
           Width = 23
           Height = 13
           Caption = 'Tasa'
         end
         object Label15: TLabel
-          Left = 683
+          Left = 738
           Top = 58
           Width = 24
           Height = 13
@@ -501,28 +500,28 @@ object frmPrincipal: TfrmPrincipal
           Caption = 'Banco'
         end
         object Label18: TLabel
-          Left = 445
+          Left = 500
           Top = 26
           Width = 52
           Height = 13
           Caption = 'Referencia'
         end
         object Label19: TLabel
-          Left = 546
+          Left = 601
           Top = 58
           Width = 32
           Height = 13
           Caption = 'Recibo'
         end
         object Label20: TLabel
-          Left = 369
+          Left = 424
           Top = 58
           Width = 56
           Height = 13
           Caption = 'Fecha Pago'
         end
         object txtPago: TEdit
-          Left = 717
+          Left = 772
           Top = 55
           Width = 73
           Height = 21
@@ -533,13 +532,13 @@ object frmPrincipal: TfrmPrincipal
         object txtObservacion: TEdit
           Left = 50
           Top = 55
-          Width = 296
+          Width = 338
           Height = 21
           MaxLength = 180
           TabOrder = 1
         end
         object btnCalcularPagos: TBitBtn
-          Left = 805
+          Left = 861
           Top = 55
           Width = 75
           Height = 21
@@ -550,7 +549,7 @@ object frmPrincipal: TfrmPrincipal
         object cmbCtaBan: TDBLookupComboboxEh
           Left = 235
           Top = 23
-          Width = 177
+          Width = 228
           Height = 21
           DynProps = <>
           DataField = ''
@@ -588,7 +587,7 @@ object frmPrincipal: TfrmPrincipal
           OnClick = rbPagoBolivaresClick
         end
         object txtMontoPago: TEdit
-          Left = 677
+          Left = 732
           Top = 23
           Width = 76
           Height = 21
@@ -599,7 +598,7 @@ object frmPrincipal: TfrmPrincipal
           OnKeyPress = txtMontoPagoKeyPress
         end
         object txtTasa: TEdit
-          Left = 805
+          Left = 861
           Top = 23
           Width = 75
           Height = 21
@@ -610,7 +609,7 @@ object frmPrincipal: TfrmPrincipal
           OnKeyPress = txtTasaKeyPress
         end
         object txtReferencia: TEdit
-          Left = 510
+          Left = 565
           Top = 23
           Width = 87
           Height = 21
@@ -619,7 +618,7 @@ object frmPrincipal: TfrmPrincipal
           OnChange = txtMontoPagoChange
         end
         object txtRecibo: TEdit
-          Left = 596
+          Left = 651
           Top = 55
           Width = 68
           Height = 21
@@ -629,7 +628,7 @@ object frmPrincipal: TfrmPrincipal
           OnKeyPress = txtReciboKeyPress
         end
         object dtpFechaPago: TDateTimePicker
-          Left = 441
+          Left = 496
           Top = 58
           Width = 87
           Height = 18
@@ -639,13 +638,106 @@ object frmPrincipal: TfrmPrincipal
         end
       end
       object Button1: TButton
-        Left = 521
-        Top = 496
+        Left = 581
+        Top = 554
         Width = 145
-        Height = 42
+        Height = 48
         Caption = 'Imprimir'
         TabOrder = 4
         OnClick = Button1Click
+      end
+      object GroupBox2: TGroupBox
+        Left = 9
+        Top = 72
+        Width = 950
+        Height = 65
+        Caption = 'Ubicar Pago'
+        TabOrder = 5
+        object Label21: TLabel
+          Left = 529
+          Top = 27
+          Width = 54
+          Height = 13
+          Caption = 'Referencia'
+          Font.Charset = DEFAULT_CHARSET
+          Font.Color = clWindowText
+          Font.Height = -11
+          Font.Name = 'Segoe UI'
+          Font.Style = []
+          ParentFont = False
+        end
+        object Label22: TLabel
+          Left = 36
+          Top = 27
+          Width = 33
+          Height = 13
+          Caption = 'Banco:'
+        end
+        object Label23: TLabel
+          Left = 355
+          Top = 27
+          Width = 33
+          Height = 13
+          Caption = 'Fecha:'
+        end
+        object lblEstado: TLabel
+          Left = 760
+          Top = 27
+          Width = 95
+          Height = 13
+          Caption = 'NO ENCONTRADO'
+          Font.Charset = DEFAULT_CHARSET
+          Font.Color = clWindowText
+          Font.Height = -11
+          Font.Name = 'Segoe UI'
+          Font.Style = []
+          ParentFont = False
+        end
+        object txtBuscarReferencia: TSearchBox
+          Left = 589
+          Top = 24
+          Width = 137
+          Height = 21
+          CharCase = ecUpperCase
+          TabOrder = 0
+          OnChange = txtBuscarReferenciaChange
+        end
+        object dtpFecha: TDateTimePicker
+          Left = 394
+          Top = 24
+          Width = 96
+          Height = 21
+          Date = 45162.823956261570000000
+          Time = 45162.823956261570000000
+          TabOrder = 1
+          OnChange = dtpFechaChange
+        end
+        object btnUsarPago: TBitBtn
+          Left = 861
+          Top = 24
+          Width = 75
+          Height = 21
+          Caption = 'Usar Pago'
+          TabOrder = 2
+          OnClick = btnUsarPagoClick
+        end
+        object cmbBancos: TDBLookupComboboxEh
+          Left = 75
+          Top = 24
+          Width = 254
+          Height = 21
+          DynProps = <>
+          DataField = ''
+          DropDownBox.Columns = <
+            item
+            end
+            item
+            end>
+          EditButtons = <>
+          TabOrder = 3
+          Visible = True
+          OnChange = cmbBancosChange
+        end
       end
     end
   end
@@ -685,5 +777,19 @@ object frmPrincipal: TfrmPrincipal
   object DSCtaBan: TDataSource
     Left = 309
     Top = 196
+  end
+  object DSBancos: TDataSource
+    Left = 215
+    Top = 132
+  end
+  object QueryBancos: TADOQuery
+    Parameters = <>
+    Left = 269
+    Top = 132
+  end
+  object QueryBusqueda: TADOQuery
+    Parameters = <>
+    Left = 829
+    Top = 124
   end
 end

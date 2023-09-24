@@ -8,7 +8,7 @@ uses
   Vcl.ComCtrls, Data.DB, Data.Win.ADODB, Vcl.Samples.Spin, DBGridEhGrouping,
   ToolCtrlsEh, DBGridEhToolCtrls, DynVarsEh, EhLibVCL, GridsEh, DBAxisGridsEh,
   DBGridEh, Math,uClases, MemTableDataEh, MemTableEh, Vcl.Buttons, frxClass,
-  frxDBSet, Vcl.Mask, DBCtrlsEh, DBLookupEh;
+  frxDBSet, Vcl.Mask, DBCtrlsEh, DBLookupEh, Vcl.DBCtrls;
 
 type
   TfrmPrincipal = class(TForm)
@@ -77,6 +77,18 @@ type
     Label19: TLabel;
     dtpFechaPago: TDateTimePicker;
     Label20: TLabel;
+    GroupBox2: TGroupBox;
+    Label21: TLabel;
+    txtBuscarReferencia: TSearchBox;
+    dtpFecha: TDateTimePicker;
+    Label22: TLabel;
+    Label23: TLabel;
+    DSBancos: TDataSource;
+    QueryBancos: TADOQuery;
+    lblEstado: TLabel;
+    btnUsarPago: TBitBtn;
+    cmbBancos: TDBLookupComboboxEh;
+    QueryBusqueda: TADOQuery;
 
     function fxExisteCliente(Codigo: string): Boolean;
     function fxNombreCliente(Codigo: string): String;
@@ -90,6 +102,7 @@ type
     function fxEsReciboValido(Recibo: string): Boolean;
     function fxEsPagoValido: Boolean;
     function fxNumeroUnicoPAGO(Control: string): Integer;
+    function ExisteMovimiento: Boolean;
 
     procedure txtMontoKeyPress(Sender: TObject; var Key: Char);
     procedure FormCreate(Sender: TObject);
@@ -124,15 +137,68 @@ type
     procedure txtReciboKeyPress(Sender: TObject; var Key: Char);
     procedure txtReciboExit(Sender: TObject);
     procedure Button1Click(Sender: TObject);
+    function fxUbicarCodBanco(Codigo: string): String;
+
+    procedure ListarBancos;
+    procedure ActualizarEstado;
+    procedure btnUsarPagoClick(Sender: TObject);
+    procedure txtBuscarReferenciaChange(Sender: TObject);
+    procedure dtpFechaChange(Sender: TObject);
+    procedure cmbBancosChange(Sender: TObject);
+    procedure MarcarPago;
     procedure TabSheet2ContextPopup(Sender: TObject; MousePos: TPoint;
       var Handled: Boolean);
-    procedure PageControl1Change(Sender: TObject);
-
   private
     { Private declarations }
   public
     { Public declarations }
   end;
+
+const
+  //Efectivo
+  BanEfectivo     : string  = 'D000';
+
+  //Nacionales Dolares
+  BanDBanesco     : string  = 'D134';
+  BanDBNC         : string  = 'D191';
+  BanDMercantil   : string  = 'D105';
+  BanDProvincial  : string  = 'D108';
+  BanDVenezuela   : string  = 'D102';
+
+  //Nacionales
+  Ban100Banco     : string  = '0156';
+  BanActivo       : string  = '0171';
+  BanBanesco      : string  = '0134';
+  BanBFC          : string  = '0151';
+  BanBNC          : string  = '0191';
+  BanBOD          : string  = '0116';
+  BanBicentenario : string  = '0175';
+  BanBanPlus      : string  = '0174';
+  BanCaroni       : string  = '0128';
+  BanCaribe       : string  = '0114';
+  BanCasaPropia   : string  = '0410';
+  BanExterior     : string  = '0115';
+  BanMercantil    : string  = '0105';
+  BanProvincial   : string  = '0108';
+  BanSofitasa     : string  = '0137';
+  BanVenezuela    : string  = '0102';
+  BanVenCredito   : string  = '0104';
+  BanDelSur       : string  = '0157';
+  BanTesoro       : string  = '0163';
+  BanBancamiga    : string  = '0172';
+  BanPlaza        : string  = '0138';
+  BanAgricola     : string  = '0166';
+
+  //Internacionales
+  BanBanescoPanama: string  = '9998';
+  BanChaseBank    : string  = '9997';
+  BanBankOfAmerica: string  = '9996';
+  BanUSBank       : string  = '9995';
+
+  BanAmerant      : string  = '6206';
+  BanBanescoUSA   : string  = '1466';
+  BanMercantilPan : string  = '2232';
+  BanCityBank     : string  = '2989';
 
 var
   frmPrincipal          : TfrmPrincipal;
@@ -146,6 +212,9 @@ var
   dMontoResta           : double;
   FormaPago             : enumFormaPago;
   aPagos                : array of rPagos;
+  Banco                 : string;
+  Monto                 : Double;
+  Tasa                  : Double;
 
 implementation
 
@@ -164,6 +233,7 @@ procedure TfrmPrincipal.FormShow(Sender: TObject);
 begin
   strConexionPrincipal := LeerXML_BD;
   InicializarVariables;
+
 end;
 //------------------------------------------------------------------------------
 function tfrmprincipal.fxExisteCliente(Codigo: string): Boolean;
@@ -194,6 +264,11 @@ begin
   QueryFunciones.Open;
   Result := (QueryFunciones.FieldByName('Descrip').Value);
   QueryFunciones.Close;
+end;
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.txtBuscarReferenciaChange(Sender: TObject);
+begin
+  ActualizarEstado;
 end;
 //------------------------------------------------------------------------------
 procedure TfrmPrincipal.txtClientePagoChange(Sender: TObject);
@@ -299,8 +374,14 @@ procedure TfrmPrincipal.InicializarVariables;
 var
   SQL : string;
 begin
+  PageControl1.ActivePage := TabSheet2; // activa la segunda pestaña
+  TabSheet1.TabVisible := False;
+
   QueryGiros.ConnectionString := strConexionPrincipal;
+  QueryBancos.ConnectionString := strConexionPrincipal;
+  QueryBusqueda.ConnectionString := strConexionPrincipal;
   tData.ConnectionString := strConexionPrincipal;
+
   txtRif.Text := EmptyStr;
   txtNombrecliente.text := EmptyStr;
   txtNombrecliente.Enabled := False;
@@ -317,6 +398,7 @@ begin
   lblGiroInvalido.Caption := 'Cuota Invalida';
   lblGiroInvalido.Visible := False;
   txtMontoCuota.Text := FormatearNumero2d('0');
+  dtpFecha.Date := Now;
 
   txtClientePago.Text := EmptyStr;
   txtNombreClientePago.Text := EmptyStr;
@@ -326,7 +408,6 @@ begin
   txtObservacion.Text := EmptyStr;
   QueryDeudas.Close;
   QueryFunciones.Close;
-
 
   Grid.Columns[0].Title.Caption := 'Rif';
   Grid.Columns[0].FieldName := 'Rif';
@@ -526,18 +607,63 @@ begin
   txtMontoPago.Text := FormatearNumero2d('0');
   txtTasa.Text := FormatearNumero2d('1');
 
+  KeyPreview := True;
+  ListarBancos;
+  cmbBancos.ListSource := DSBancos;
+
+  cmbBancos.DropDownBox.ListSource := DSBancos;
+  cmbBancos.DropDownBox.ListSourceAutoFilter := True;
+  cmbBancos.DropDownBox.Rows := 10;
+  cmbBancos.KeyField := 'Codigo' ;
+  cmbBancos.ListField := 'Nombre';
+  cmbBancos.ListSource := DS;
+  cmbBancos.DropDownBox.Columns[0].Title.Caption  :='Codigo';
+  cmbBancos.DropDownBox.Columns[0].FieldName := 'Codigo';
+  cmbBancos.DropDownBox.Columns[0].Width := 50;
+  cmbBancos.DropDownBox.Columns[1].Title.Caption :='Nombre';
+  cmbBancos.DropDownBox.Columns[1].FieldName := 'Nombre';
+  cmbBancos.DropDownBox.Columns[1].Width := 200;
+  cmbBancos.DropDownBox.AutoFitColWidths := True;
+  cmbBancos.AutoSize := False;
+  cmbBancos.DropDownBox.Width := 300;
+  cmbBancos.DropDownBox.ShowTitles := True;
+
   CambiarFuenteAFormulario(frmPrincipal, 'Segoe UI Variable', True);
+end;
+//------------------------------------------------------------------------------
+function TfrmPrincipal.ExisteMovimiento;
+var
+  Fecha       : string;
+  Referencia  : string;
+  SQL         : string;
+begin
+  Result := True;
+  Fecha := FormatDateTime('yyyymmdd', dtpFecha.Date);;
+  Referencia := trim(txtBuscarReferencia.Text);
+
+  Referencia := QuotedStr(Referencia);
+  Fecha := QuotedStr(Fecha);
+
+  SQL := 'SELECT * FROM MOV WHERE Referencia = ' + Referencia + ' AND CONVERT(CHAR,Fecha,112) = CONVERT(CHAR,' + Fecha + ',112) ' +
+         'AND (Cliente IS NULL) AND CodigoBanco = ' + QuotedStr(Banco);
+  QueryBusqueda.Close;
+  QueryBusqueda.SQL.Clear;
+  QueryBusqueda.SQL.Text := SQL;
+  QueryBusqueda.Open;
+  if QueryBusqueda.Eof then
+    Result := False
+    else
+      begin
+        Monto := QueryBusqueda.FieldByName('Monto').Value;
+        Tasa  := QueryBusqueda.FieldByName('Tasa').Value;
+      end;
+
 end;
 //------------------------------------------------------------------------------
 procedure TfrmPrincipal.lstTipoCreditoChange(Sender: TObject);
 begin
   txtFactura.Text := fxCrearNumeroControl;
 end;
-procedure TfrmPrincipal.PageControl1Change(Sender: TObject);
-begin
-
-end;
-
 //------------------------------------------------------------------------------
 procedure TfrmPrincipal.rbPagoBolivaresClick(Sender: TObject);
 begin
@@ -579,12 +705,29 @@ begin
   dMontoCuota := Ceil(dMonto/iGiros);
   txtMontoCuota.Text := FormatearNumero2d(FloatToStr(dMontoCuota));
 end;
+
 procedure TfrmPrincipal.TabSheet2ContextPopup(Sender: TObject; MousePos: TPoint;
   var Handled: Boolean);
 begin
 
 end;
 
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.btnUsarPagoClick(Sender: TObject);
+begin
+  if not ExisteMovimiento then Abort;
+
+  txtReferencia.Text := txtBuscarReferencia.Text;
+  dtpFechaPago.Date := dtpFecha.Date;
+  txtMontoPago.Text := FloatToStr(Monto);
+  txtTasa.Text := FloatToStr(Tasa);
+  cmbCtaBan.KeyValue := fxUbicarCodBanco(VarToStr(cmbBancos.KeyValue));
+  if (Tasa <> 0) and (Tasa <> 1) then
+    rbPagoDolares.Checked := True
+    else
+      rbPagoBolivares.Checked := True;
+  btnCalcular.Click;
+end;
 //------------------------------------------------------------------------------
 procedure TfrmPrincipal.btnCalcularClick(Sender: TObject);
 begin
@@ -910,6 +1053,8 @@ begin
     QueryFunciones.ExecSQL;
   end;
 
+  MarcarPago;
+
   InicializarVariables;
   GridDeudas.FinishLoadingStatus();
   ShowMessage('Se ha registrado el pago de manera exitosa bajo el numero de control ' + Control);
@@ -1033,8 +1178,8 @@ Var
   iMes  : Word;
   iDia  : Word;
 begin
-  Dia1 := 5;
-  Dia2 := 20;
+  Dia1 := 14;
+  Dia2 := 28;
   DecodeDate(Fecha, iAno, iMes, iDia);
 
   //if (iDia >= Dia2) or (iDia = Dia1) then
@@ -1087,6 +1232,11 @@ begin
   }
 end;
 //------------------------------------------------------------------------------
+procedure TfrmPrincipal.dtpFechaChange(Sender: TObject);
+begin
+  ActualizarEstado;
+end;
+//------------------------------------------------------------------------------
 procedure TfrmPrincipal.dtpVencimientoChange(Sender: TObject);
 begin
   CalcularCuotas;
@@ -1126,6 +1276,11 @@ begin
   dMonto := StrToFloat(StringReplace(txtMonto.Text, SeparadorMiles, '', [rfReplaceAll, rfIgnoreCase]));
 
   CalcularCuotas;
+end;
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.cmbBancosChange(Sender: TObject);
+begin
+  ActualizarEstado;
 end;
 //------------------------------------------------------------------------------
 function tfrmprincipal.fxBuscarProximoNumero(Tipo: string): Integer;
@@ -1295,4 +1450,149 @@ begin
   Result := True;
 end;
 //------------------------------------------------------------------------------
+Procedure TfrmPrincipal.ListarBancos;
+var
+  SQL : string;
+begin
+  QueryBancos.ConnectionString := strConexionPrincipal;
+  SQL := 'SELECT ''Efectivo'' AS Nombre,''' + BanEfectivo + ''' AS Codigo' +
+         ' UNION ' +
+         'SELECT ''100% Banco'' AS Nombre,''' + Ban100Banco + ''' AS Codigo' +
+         ' UNION ' +
+         'SELECT ''Banco Activo'', ''' + BanActivo + '''' +
+         ' UNION ' +
+         'SELECT ''Banesco'', ''' + BanBanesco + '''' +
+         ' UNION ' +
+         'SELECT ''BFC'', ''' + BanBFC + '''' +
+         ' UNION ' +
+         'SELECT ''BNC'', ''' + BanBNC + '''' +
+         ' UNION ' +
+         'SELECT ''BOD'', ''' + BanBOD + '''' +
+         ' UNION ' +
+         'SELECT ''Bicentenario'', ''' + BanBicentenario + '''' +
+         ' UNION ' +
+         'SELECT ''BanPlus'', ''' + BanBanPlus + '''' +
+         ' UNION ' +
+         'SELECT ''Caroni'', ''' + BanCaroni + '''' +
+         ' UNION ' +
+         'SELECT ''Bancaribe'', ''' + BanCaribe + '''' +
+         ' UNION ' +
+         'SELECT ''Casa Propia'', ''' + BanCasaPropia + '''' +
+         ' UNION ' +
+         'SELECT ''Banco Exterior'', ''' + BanExterior + '''' +
+         ' UNION ' +
+         'SELECT ''Mercantil'', ''' + BanMercantil + '''' +
+         ' UNION ' +
+         'SELECT ''Provincial'', ''' + BanProvincial + '''' +
+         ' UNION ' +
+         'SELECT ''Sofitasa'', ''' + BanSofitasa + '''' +
+         ' UNION ' +
+         'SELECT ''Banco de Venezuela'', ''' + BanVenezuela + '''' +
+         ' UNION ' +
+         'SELECT ''Banco Venezolano de Credito'', ''' + BanVenCredito + '''' +
+         ' UNION ' +
+         'SELECT ''Del Sur'', ''' + BanDelSur + '''' +
+         ' UNION ' +
+         'SELECT ''Banco del Tesoro'', ''' + BanTesoro + '''' +
+         ' UNION ' +
+         'SELECT ''Bancamiga'', ''' + BanBancamiga + '''' +
+         ' UNION ' +
+         'SELECT ''Banco Plaza'', ''' + BanPlaza + '''' +
+         ' UNION ' +
+         'SELECT ''Agricola'', ''' + BanAgricola + '''' +
+         ' UNION ' +
+         'SELECT ''Banesco Panama'', ''' + BanBanescoPanama + '''' +
+         ' UNION ' +
+         'SELECT ''Chase Bank'', ''' + BanChaseBank + '''' +
+         ' UNION ' +
+         'SELECT ''Bank Of America'', ''' + BanBankOfAmerica + '''' +
+         ' UNION ' +
+         'SELECT ''US Bank'', ''' + BanUSBank + '''' +
+         ' UNION ' +
+         'SELECT ''Ameran'', ''' + BanAmerant + '''' +
+         ' UNION ' +
+         'SELECT ''Banesco USA'', ''' + BanBanescoUSA + '''' +
+         ' UNION ' +
+         'SELECT ''Mercantil Panama'', ''' + BanMercantilPan + '''' +
+         ' UNION ' +
+         'SELECT ''Banesco Dolar'', ''' + BanDBanesco + '''' +
+         ' UNION ' +
+         'SELECT ''BNC Dolar'', ''' + BanDBNC + '''' +
+         ' UNION ' +
+         'SELECT ''Mercantil Dolar'', ''' + BanDMercantil + '''' +
+         ' UNION ' +
+         'SELECT ''Provincial Dolar'', ''' + BanDProvincial + '''' +
+         ' UNION ' +
+         'SELECT ''Banco de Venezuela Dolar'', ''' + BanDVenezuela + '''' +
+         ' ORDER BY 1 '  ;
+  QueryBancos.Close;
+  QueryBancos.SQL.Clear;
+  QueryBancos.SQL.Text := SQL;
+  QueryBancos.Open;
+  DSBancos.DataSet := QueryBancos;
+end;
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.ActualizarEstado;
+begin
+  Banco := VarToStr(cmbBancos.KeyValue);
+
+  if ExisteMovimiento then
+  begin
+    lblEstado.Caption := 'ENCONTRADO';
+    //cmbClientes.Enabled := True;
+    txtTasa.Enabled := True;
+    //btnMarcar.Enabled := True;
+    //lblMonto.Caption := FormatearNumero2d(FloatToStr(Monto));
+  end
+    else
+    begin
+      lblEstado.Caption := 'NO ENCONTRADO';
+     // cmbClientes.Enabled := False;
+      txtTasa.Enabled := False;
+     // btnMarcar.Enabled := False;
+     // lblMonto.Caption := EmptyStr;
+    end;
+end;
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.MarcarPago;
+var
+  Fecha       : string;
+  Referencia  : string;
+  SQL         : string;
+begin
+  if txtTasa.Text = EmptyStr then Abort;
+  if txtClientePago.Text = EmptyStr then Abort;
+
+  Fecha := FormatDateTime('yyyymmdd', dtpFecha.Date);;
+  Referencia := trim(txtBuscarReferencia.Text);
+  Referencia := QuotedStr(Referencia);
+  Fecha := QuotedStr(Fecha);
+
+  SQL := 'UPDATE dbo.MOV SET Cliente = '+ QuotedStr(txtClientePago.Text) + ', ' +
+         'Nombre = ' + QuotedStr(txtNombreClientePago.Text)  + ', ' +
+         'Tasa = ' + QuotedStr(NumeroASQL(txtTasa.Text)) +
+         'WHERE Referencia = ' + Referencia + ' AND CONVERT(CHAR,Fecha,112) = CONVERT(CHAR,' + Fecha + ',112)' +
+         'AND (Cliente IS NULL) AND CodigoBanco = ' + QuotedStr(Banco);
+  QueryFunciones.SQL.Clear;
+  QueryFunciones.SQL.Text := SQL;
+  QueryFunciones.ExecSQL;
+  //ShowMessage('Registro marcado con exito');
+
+end;
+//------------------------------------------------------------------------------
+function TfrmPrincipal.fxUbicarCodBanco(Codigo: string): String;
+var
+  SQL : string;
+begin
+  SQL := 'SELECT CodBanc FROM dbo.SBBANC WHERE NoCuenta = :Codigo ';
+  QueryFunciones.Close;
+  QueryFunciones.SQL.Clear;
+  QueryFunciones.SQL.Text := SQL;
+  QueryFunciones.Parameters.ParamByName('Codigo').Value := Codigo;
+  QueryFunciones.Open;
+  Result := VarToStr(QueryFunciones.FieldByName('CodBanc').Value);
+  QueryFunciones.Close;
+end;
+//------------------------------------------------------------------------------
+
 end.
