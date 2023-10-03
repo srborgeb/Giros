@@ -629,6 +629,16 @@ begin
   cmbBancos.DropDownBox.ShowTitles := True;
 
   CambiarFuenteAFormulario(frmPrincipal, 'Segoe UI Variable', True);
+
+  txtReferencia.Enabled := False;
+  txtRecibo.Enabled := False;
+  txtTasa.Enabled := False;
+  dtpFechaPago.Enabled := False;
+  rbPagoDolares.Enabled := False;
+  rbPagoBolivares.Enabled := False;
+  cmbCtaBan.Enabled := False;
+  txtMontoPago.Enabled := False;
+
 end;
 //------------------------------------------------------------------------------
 function TfrmPrincipal.ExisteMovimiento;
@@ -718,6 +728,7 @@ begin
   if not ExisteMovimiento then Abort;
 
   txtReferencia.Text := txtBuscarReferencia.Text;
+  txtRecibo.Text := txtBuscarReferencia.Text;
   dtpFechaPago.Date := dtpFecha.Date;
   txtMontoPago.Text := FloatToStr(Monto);
   txtTasa.Text := FloatToStr(Tasa);
@@ -1563,8 +1574,8 @@ begin
   if txtTasa.Text = EmptyStr then Abort;
   if txtClientePago.Text = EmptyStr then Abort;
 
-  Fecha := FormatDateTime('yyyymmdd', dtpFecha.Date);;
-  Referencia := trim(txtBuscarReferencia.Text);
+  Fecha := FormatDateTime('yyyymmdd', dtpFechaPago.Date);;
+  Referencia := trim(txtReferencia.Text);
   Referencia := QuotedStr(Referencia);
   Fecha := QuotedStr(Fecha);
 
