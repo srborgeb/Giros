@@ -137,7 +137,6 @@ object frmReportePagos: TfrmReportePagos
     Top = 155
   end
   object tReporte: TADOTable
-    Active = True
     ConnectionString = 
       'Provider=SQLOLEDB.1;Integrated Security=SSPI;Persist Security In' +
       'fo=False;Initial Catalog=Aguti;Data Source=LAPTOPSIDNEY\SQL2016'
@@ -155,12 +154,13 @@ object frmReportePagos: TfrmReportePagos
     PrintOptions.Printer = 'Default'
     PrintOptions.PrintOnSheet = 0
     ReportOptions.CreateDate = 45049.804967997700000000
-    ReportOptions.LastChange = 45052.776903263890000000
+    ReportOptions.LastChange = 45596.477134074080000000
     ScriptLanguage = 'PascalScript'
     ScriptText.Strings = (
       'begin'
       ''
       'end.')
+    OnBeginDoc = FRBeginDoc
     Left = 98
     Top = 65527
     Datasets = <
@@ -196,7 +196,8 @@ object frmReportePagos: TfrmReportePagos
         Top = 18.897650000000000000
         Width = 740.409927000000000000
         object Memo1: TfrxMemoView
-          Width = 393.071120000000000000
+          Top = 0.269016670000000000
+          Width = 538.904453340000000000
           Height = 26.456710000000000000
           Font.Charset = DEFAULT_CHARSET
           Font.Color = clBlack
@@ -204,12 +205,12 @@ object frmReportePagos: TfrmReportePagos
           Font.Name = 'Segoe UI'
           Font.Style = [fsBold]
           Memo.UTF8W = (
-            'INVERSIONES AGUTI, C.A.   J-50056133-4')
+            '[<frxDBDataset1."Empresa">+'#39' '#39'+<frxDBDataset1."Rif_Empresa">]')
           ParentFont = False
         end
         object Memo2: TfrxMemoView
-          Top = 26.456710000000000000
-          Width = 563.149970000000000000
+          Top = 43.392393340000000000
+          Width = 539.816636670000000000
           Height = 41.574830000000000000
           Font.Charset = DEFAULT_CHARSET
           Font.Color = clBlack
@@ -217,8 +218,24 @@ object frmReportePagos: TfrmReportePagos
           Font.Name = 'Segoe UI'
           Font.Style = []
           Memo.UTF8W = (
-            'CALLE 26 ENTRE 17 Y 18, EDIF CENTRO PROFESIONAL BARQUISIMETO'
-            'PISO 2-8, SECTOR CENTRO BARQUISIMETO LARA')
+            
+              '[<frxDBDataset1."Direccion_1">+Chr(13)+<frxDBDataset1."Direccion' +
+              '_2">]')
+          ParentFont = False
+        end
+        object Date: TfrxMemoView
+          Left = 659.751083330000000000
+          Top = 19.671923340000000000
+          Width = 79.370130000000000000
+          Height = 18.897650000000000000
+          Font.Charset = DEFAULT_CHARSET
+          Font.Color = clBlack
+          Font.Height = -13
+          Font.Name = 'Segoe UI'
+          Font.Style = [fsBold]
+          HAlign = haRight
+          Memo.UTF8W = (
+            '[Date]')
           ParentFont = False
         end
       end
@@ -656,6 +673,29 @@ object frmReportePagos: TfrmReportePagos
   object frDataset: TfrxDBDataset
     UserName = 'frxDBDataset1'
     CloseDataSource = False
+    FieldAliases.Strings = (
+      'Descripcion=Descripcion'
+      'Fecha=Fecha'
+      'Monto=Monto'
+      'IDCliente=IDCliente'
+      'NombreCliente=NombreCliente'
+      'Tasa=Tasa'
+      'Recibo=Recibo'
+      'Moneda=Moneda'
+      'MontoBs=MontoBs'
+      'NumeroD=NumeroD'
+      'NombreBanco=NombreBanco'
+      'DescripcionCuota=DescripcionCuota'
+      'TipoMoneda=TipoMoneda'
+      'FechaV=FechaV'
+      'Notas1=Notas1'
+      'MontoCuota=MontoCuota'
+      'FechaPago=FechaPago'
+      'Referencia=Referencia'
+      'Empresa=Empresa'
+      'Direccion_1=Direccion_1'
+      'Direccion_2=Direccion_2'
+      'Rif_Empresa=Rif_Empresa')
     DataSet = tReporte
     BCDToCurrency = False
     Left = 138
@@ -675,7 +715,7 @@ object frmReportePagos: TfrmReportePagos
     PrintOptions.Printer = 'Default'
     PrintOptions.PrintOnSheet = 0
     ReportOptions.CreateDate = 45049.804967997700000000
-    ReportOptions.LastChange = 45056.908631481500000000
+    ReportOptions.LastChange = 45596.476686655090000000
     ScriptLanguage = 'PascalScript'
     ScriptText.Strings = (
       'begin'
@@ -715,21 +755,10 @@ object frmReportePagos: TfrmReportePagos
         Height = 93.031540000000000000
         Top = 18.897650000000000000
         Width = 740.409927000000000000
-        object Memo1: TfrxMemoView
-          Width = 393.071120000000000000
-          Height = 26.456710000000000000
-          Font.Charset = DEFAULT_CHARSET
-          Font.Color = clBlack
-          Font.Height = -16
-          Font.Name = 'Segoe UI'
-          Font.Style = [fsBold]
-          Memo.UTF8W = (
-            'INVERSIONES AGUTI, C.A.   J-50056133-4')
-          ParentFont = False
-        end
         object Memo2: TfrxMemoView
-          Top = 26.456710000000000000
-          Width = 563.149970000000000000
+          Left = 0.833333330000000000
+          Top = 41.725726660000000000
+          Width = 539.816636670000000000
           Height = 41.574830000000000000
           Font.Charset = DEFAULT_CHARSET
           Font.Color = clBlack
@@ -737,8 +766,24 @@ object frmReportePagos: TfrmReportePagos
           Font.Name = 'Segoe UI'
           Font.Style = []
           Memo.UTF8W = (
-            'CALLE 26 ENTRE 17 Y 18, EDIF CENTRO PROFESIONAL BARQUISIMETO'
-            'PISO 2-8, SECTOR CENTRO BARQUISIMETO LARA')
+            
+              '[<frxDBDataset1."Direccion_1">+Chr(13)+<frxDBDataset1."Direccion' +
+              '_2">]')
+          ParentFont = False
+        end
+        object Date: TfrxMemoView
+          Left = 660.584416660000000000
+          Top = 18.838590000000000000
+          Width = 79.370130000000000000
+          Height = 18.897650000000000000
+          Font.Charset = DEFAULT_CHARSET
+          Font.Color = clBlack
+          Font.Height = -13
+          Font.Name = 'Segoe UI'
+          Font.Style = [fsBold]
+          HAlign = haRight
+          Memo.UTF8W = (
+            '[Date]')
           ParentFont = False
         end
       end
@@ -1081,6 +1126,20 @@ object frmReportePagos: TfrmReportePagos
           ParentFont = False
         end
       end
+      object Memo1: TfrxMemoView
+        Left = 0.833333330000000000
+        Top = 18.333333330000000000
+        Width = 538.904453340000000000
+        Height = 26.456710000000000000
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = clBlack
+        Font.Height = -16
+        Font.Name = 'Segoe UI'
+        Font.Style = [fsBold]
+        Memo.UTF8W = (
+          '[<frxDBDataset1."Empresa">+'#39' '#39'+<frxDBDataset1."Rif_Empresa">]')
+        ParentFont = False
+      end
     end
   end
   object FR_Pagos_Recibo: TfrxReport
@@ -1092,7 +1151,7 @@ object frmReportePagos: TfrmReportePagos
     PrintOptions.Printer = 'Default'
     PrintOptions.PrintOnSheet = 0
     ReportOptions.CreateDate = 45049.804967997700000000
-    ReportOptions.LastChange = 45062.866539386600000000
+    ReportOptions.LastChange = 45596.476198587960000000
     ScriptLanguage = 'PascalScript'
     ScriptText.Strings = (
       'begin'
@@ -1132,21 +1191,9 @@ object frmReportePagos: TfrmReportePagos
         Height = 86.031540000000000000
         Top = 18.897650000000000000
         Width = 740.409927000000000000
-        object Memo1: TfrxMemoView
-          Width = 393.071120000000000000
-          Height = 26.456710000000000000
-          Font.Charset = DEFAULT_CHARSET
-          Font.Color = clBlack
-          Font.Height = -16
-          Font.Name = 'Segoe UI'
-          Font.Style = [fsBold]
-          Memo.UTF8W = (
-            'INVERSIONES AGUTI, C.A.   J-50056133-4')
-          ParentFont = False
-        end
         object Memo2: TfrxMemoView
-          Top = 26.456710000000000000
-          Width = 563.149970000000000000
+          Top = 33.392393330000000000
+          Width = 539.816636670000000000
           Height = 41.574830000000000000
           Font.Charset = DEFAULT_CHARSET
           Font.Color = clBlack
@@ -1154,8 +1201,24 @@ object frmReportePagos: TfrmReportePagos
           Font.Name = 'Segoe UI'
           Font.Style = []
           Memo.UTF8W = (
-            'CALLE 26 ENTRE 17 Y 18, EDIF CENTRO PROFESIONAL BARQUISIMETO'
-            'PISO 2-8, SECTOR CENTRO BARQUISIMETO LARA')
+            
+              '[<frxDBDataset1."Direccion_1">+Chr(13)+<frxDBDataset1."Direccion' +
+              '_2">]')
+          ParentFont = False
+        end
+        object Date: TfrxMemoView
+          Left = 660.584416660000000000
+          Top = 18.838590000000000000
+          Width = 79.370130000000000000
+          Height = 18.897650000000000000
+          Font.Charset = DEFAULT_CHARSET
+          Font.Color = clBlack
+          Font.Height = -13
+          Font.Name = 'Segoe UI'
+          Font.Style = [fsBold]
+          HAlign = haRight
+          Memo.UTF8W = (
+            '[Date]')
           ParentFont = False
         end
       end
@@ -1711,6 +1774,20 @@ object frmReportePagos: TfrmReportePagos
             '[frxDBDataset1."MontoCuota"]')
           ParentFont = False
         end
+      end
+      object Memo1: TfrxMemoView
+        Left = 0.833333330000000000
+        Top = 18.333333330000000000
+        Width = 538.904453340000000000
+        Height = 26.456710000000000000
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = clBlack
+        Font.Height = -16
+        Font.Name = 'Segoe UI'
+        Font.Style = [fsBold]
+        Memo.UTF8W = (
+          '[<frxDBDataset1."Empresa">+'#39' '#39'+<frxDBDataset1."Rif_Empresa">]')
+        ParentFont = False
       end
     end
   end

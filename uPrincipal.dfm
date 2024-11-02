@@ -27,6 +27,10 @@ object frmPrincipal: TfrmPrincipal
     TabOrder = 0
     object TabSheet1: TTabSheet
       Caption = 'Registro de Giros'
+      ExplicitLeft = 0
+      ExplicitTop = 0
+      ExplicitWidth = 0
+      ExplicitHeight = 0
       object lblGiroInvalido: TLabel
         Left = 136
         Top = 497
@@ -226,7 +230,8 @@ object frmPrincipal: TfrmPrincipal
           Items.Strings = (
             'E'
             'F'
-            'M')
+            'M'
+            'C')
         end
       end
       object Grid: TDBGridEh

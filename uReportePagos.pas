@@ -41,6 +41,7 @@ type
     procedure rgTipoReportePagoClick(Sender: TObject);
     procedure txtReciboExit(Sender: TObject);
     procedure txtReciboKeyPress(Sender: TObject; var Key: Char);
+    procedure FRBeginDoc(Sender: TObject);
   private
     { Private declarations }
   public
@@ -116,7 +117,7 @@ begin
     SQL := 'SELECT * FROM VW_PAGOS_RECIBO WHERE 1 = 1 ';
     QueryP.Close;
     QueryP.SQL.Clear;
-    Filtro := ' AND Recibo = ' + QuotedStr(Derecha('000000'+txtRecibo.Text,6)) ;
+    Filtro := ' AND Recibo = ' + QuotedStr(txtRecibo.Text) ;
     SQL := SQL + Filtro;
     QueryP.SQL.Text := SQL;
     Queryp.Open;
@@ -134,6 +135,11 @@ procedure TfrmReportePagos.FormShow(Sender: TObject);
 begin
   InicializarVariables;
 end;
+procedure TfrmReportePagos.FRBeginDoc(Sender: TObject);
+begin
+
+end;
+
 //------------------------------------------------------------------------------
 procedure TfrmReportePagos.InicializarVariables;
 var
@@ -210,7 +216,7 @@ end;
 procedure TfrmReportePagos.txtReciboExit(Sender: TObject);
 begin
   txtRecibo.Text := StringReplace(txtRecibo.Text,SeparadorDecimal,'',[rfReplaceAll]);
-  txtRecibo.Text := Derecha('000000'+txtRecibo.Text,6);
+  //txtRecibo.Text := Derecha('000000'+txtRecibo.Text,6);
 end;
 //------------------------------------------------------------------------------
 procedure TfrmReportePagos.txtReciboKeyPress(Sender: TObject; var Key: Char);
