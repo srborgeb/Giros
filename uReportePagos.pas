@@ -87,7 +87,7 @@ begin
 
     if FiltroPago = enumFiltroPago.Fecha then
     begin
-      Filtro := 'AND CONVERT(CHAR,Fecha,112) BETWEEN ' + QuotedStr(Desde) + ' AND ' + QuotedStr(Hasta);
+      Filtro := ' AND CONVERT(CHAR,Fecha,112) BETWEEN ' + QuotedStr(Desde) + ' AND ' + QuotedStr(Hasta);
       SQL := SQL + Filtro;
     end;
 

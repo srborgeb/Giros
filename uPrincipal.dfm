@@ -25,12 +25,9 @@ object frmPrincipal: TfrmPrincipal
     Height = 636
     ActivePage = TabSheet2
     TabOrder = 0
+    OnChange = PageControl1Change
     object TabSheet1: TTabSheet
       Caption = 'Registro de Giros'
-      ExplicitLeft = 0
-      ExplicitTop = 0
-      ExplicitWidth = 0
-      ExplicitHeight = 0
       object lblGiroInvalido: TLabel
         Left = 136
         Top = 497
@@ -231,7 +228,8 @@ object frmPrincipal: TfrmPrincipal
             'E'
             'F'
             'M'
-            'C')
+            'C'
+            'T')
         end
       end
       object Grid: TDBGridEh
@@ -272,6 +270,7 @@ object frmPrincipal: TfrmPrincipal
             DynProps = <>
             EditButtons = <>
             Footers = <>
+            OnUpdateData = GridColumns4UpdateData
           end
           item
             CellButtons = <>
@@ -328,7 +327,6 @@ object frmPrincipal: TfrmPrincipal
     object TabSheet2: TTabSheet
       Caption = 'Registro de Pagos'
       ImageIndex = 1
-      OnContextPopup = TabSheet2ContextPopup
       object GroupBox1: TGroupBox
         Left = 9
         Top = 3

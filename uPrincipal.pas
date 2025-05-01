@@ -138,6 +138,7 @@ type
     procedure txtReciboExit(Sender: TObject);
     procedure Button1Click(Sender: TObject);
     function fxUbicarCodBanco(Codigo: string): String;
+    function ISOStringToDate(const ADateStr: string): TDateTime;
 
     procedure ListarBancos;
     procedure ActualizarEstado;
@@ -146,8 +147,12 @@ type
     procedure dtpFechaChange(Sender: TObject);
     procedure cmbBancosChange(Sender: TObject);
     procedure MarcarPago;
-    procedure TabSheet2ContextPopup(Sender: TObject; MousePos: TPoint;
-      var Handled: Boolean);
+    procedure ActualizarCuotas(NuevoSaldo: Double);
+    procedure PageControl1Change(Sender: TObject);
+    procedure GridColumns4UpdateData(Sender: TObject; var Text: string;
+      var Value: Variant; var UseText, Handled: Boolean);
+    procedure RecalcularCuotasDesde(ModifiedRow: Integer);
+    procedure SincronizarArregloConDataset;
   private
     { Private declarations }
   public
@@ -179,6 +184,7 @@ const
   BanCasaPropia   : string  = '0410';
   BanExterior     : string  = '0115';
   BanMercantil    : string  = '0105';
+  BanMercantilXLS : string  = '1105';
   BanProvincial   : string  = '0108';
   BanSofitasa     : string  = '0137';
   BanVenezuela    : string  = '0102';
@@ -190,6 +196,7 @@ const
   BanAgricola     : string  = '0166';
 
   BanProvincialTDC: string  = 'N108';
+  banProvinTDC_Bs : string  = '1108';
   BanBanescoTDC   : string  = 'N134';
 
   //Internacionales
@@ -202,6 +209,7 @@ const
   BanBanescoUSA   : string  = '1466';
   BanMercantilPan : string  = '2232';
   BanCityBank     : string  = '2989';
+  BanEVenezuela   : string  = 'E102';
 
 var
   frmPrincipal          : TfrmPrincipal;
@@ -219,6 +227,7 @@ var
   Monto                 : Double;
   Tasa                  : Double;
   dMontoSobrante        : Double;
+  TablaGeneral          : string;
 
 implementation
 
@@ -439,7 +448,7 @@ begin
 //  Grid.Columns[1].DisplayFormat := 'dd/mm/yyyy';
 
   Grid.Columns[1].Title.Font.Style := [fsBold];
-  Grid.Columns[1].ReadOnly := True;
+  Grid.Columns[1].ReadOnly := False;
 
   Grid.Columns[2].Title.Caption := 'Numero D';
   Grid.Columns[2].FieldName := 'NumeroD';
@@ -461,7 +470,7 @@ begin
   Grid.Columns[4].Title.Font.Style := [fsBold];
   Grid.Columns[4].DisplayFormat := fmNumero2d;
   Grid.Columns[4].Color := clInactiveCaption;
-  Grid.Columns[4].ReadOnly := true;
+  Grid.Columns[4].ReadOnly := False;
   Grid.Columns[4].AutoFitColWidth := True;
 
   Grid.Columns[5].Title.Caption := 'Saldo';
@@ -587,6 +596,17 @@ begin
   GridDeudas.Columns[8].AutoFitColWidth := True;
   GridDeudas.Columns[8].Visible := False;
 
+  if Assigned(Grid) and  QueryFunciones.Active then
+  begin
+    Grid.Options := Grid.Options + [dgEditing];
+    Grid.ReadOnly := False;
+    DS.AutoEdit := True;
+  end
+  else
+    ShowMessage('El dataset no está activo. Verifica la consulta SQL.');
+
+
+
   GridDeudas.AutoFitColWidths := True;
 
   QueryCtaBan.ConnectionString := strConexionPrincipal;
@@ -668,8 +688,12 @@ begin
   Referencia := QuotedStr(Referencia);
   Fecha := QuotedStr(Fecha);
 
-  SQL := 'SELECT * FROM MOV WHERE Referencia = ' + Referencia + ' AND Monto > 0 AND CONVERT(CHAR,Fecha,112) = CONVERT(CHAR,' + Fecha + ',112) ' +
-         'AND (Cliente IS NULL) AND CodigoBanco = ' + QuotedStr(Banco) ;
+  SQL := 'SELECT Fecha, Operacion, Referencia, Descripcion, Monto, Saldo, Registro, Nota, Cliente, Nombre, Tasa, Total, CodigoBanco ' +
+         'FROM MOV WHERE Referencia = ' + Referencia + ' AND Monto > 0 AND CONVERT(CHAR,Fecha,112) = CONVERT(CHAR,' + Fecha + ',112) ' +
+         'AND (Cliente IS NULL) AND CodigoBanco = ' + QuotedStr(Banco) + ' AND Referencia NOT IN (SELECT Referencia_Original FROM MOV_PARTICION)' +
+         ' SELECT Fecha, Operacion, Referencia_Original AS Referencia, Descripcion, Monto, Saldo, Registro, Nota, Cliente, Nombre, Tasa, Total, CodigoBanco ' +
+         'FROM MOV_Particion WHERE Referencia_Original = ' + Referencia + ' AND Monto > 0 AND CONVERT(CHAR,Fecha,112) = CONVERT(CHAR,' + Fecha + ',112) ' +
+         'AND (Cliente IS NULL) AND CodigoBanco = ' + QuotedStr(Banco) + '' ;
   QueryBusqueda.Close;
   QueryBusqueda.SQL.Clear;
   QueryBusqueda.SQL.Text := SQL;
@@ -681,7 +705,6 @@ begin
         Monto := QueryBusqueda.FieldByName('Monto').Value;
         Tasa  := QueryBusqueda.FieldByName('Tasa').Value;
       end;
-
 end;
 //------------------------------------------------------------------------------
 procedure TfrmPrincipal.lstTipoCreditoChange(Sender: TObject);
@@ -729,13 +752,6 @@ begin
   dMontoCuota := Ceil(dMonto/iGiros);
   txtMontoCuota.Text := FormatearNumero2d(FloatToStr(dMontoCuota));
 end;
-
-procedure TfrmPrincipal.TabSheet2ContextPopup(Sender: TObject; MousePos: TPoint;
-  var Handled: Boolean);
-begin
-
-end;
-
 //------------------------------------------------------------------------------
 procedure TfrmPrincipal.btnUsarPagoClick(Sender: TObject);
 begin
@@ -759,6 +775,121 @@ begin
   dMontoCuota := StrToFloat(StringReplace(txtMontoCuota.Text, SeparadorMiles, '', [rfReplaceAll, rfIgnoreCase]));
   CalcularMontoCuota;
 end;
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.ActualizarCuotas(NuevoSaldo: Double);
+var
+  SQL: string;
+  Pagos: rTempPagos;
+  dRestante: Double;
+  OldSaldo: Double;
+  sFecha: string;
+begin
+  dRestante := NuevoSaldo;
+
+  // Recorremos el dataset asignado a DS (que alimenta al grid "Grid")
+  DS.DataSet.First;
+  while not DS.DataSet.Eof do
+  begin
+    // Asumimos que la tabla temporal tiene los campos 'Monto', 'Saldo' y 'Fecha'
+    Pagos.Monto := DS.DataSet.FieldByName('Monto').AsFloat;
+
+    // Extraemos el valor del campo "Fecha" y convertimos "yyyy-mm-dd" en "yyyymmdd"
+    sFecha := DS.DataSet.FieldByName('Fecha').AsString;
+    sFecha := StringReplace(sFecha, '-', '', [rfReplaceAll]);
+
+    OldSaldo := DS.DataSet.FieldByName('Saldo').AsFloat;
+
+    // Lógica para recalcular el nuevo Saldo del registro
+    if dRestante < OldSaldo then
+      Pagos.Saldo := OldSaldo - dRestante
+    else
+    begin
+      Pagos.Saldo := 0;
+      dRestante := dRestante - OldSaldo;
+    end;
+
+    // Actualizamos el registro en la tabla temporal usando la combinación única:
+    // Monto, la fecha convertida y el saldo original
+    SQL := 'UPDATE ' + TablaGeneral +
+           ' SET Saldo = :NewSaldo ' +
+           'WHERE Monto = :Monto AND CONVERT(char,Fecha,112) = :FechaStr AND Saldo = :OldSaldo';
+    QueryFunciones.SQL.Clear;
+    QueryFunciones.SQL.Text := SQL;
+    QueryFunciones.Parameters.ParamByName('NewSaldo').Value := Pagos.Saldo;
+    QueryFunciones.Parameters.ParamByName('Monto').Value    := Pagos.Monto;
+    QueryFunciones.Parameters.ParamByName('FechaStr').Value := sFecha;
+    QueryFunciones.Parameters.ParamByName('OldSaldo').Value := OldSaldo;
+
+    QueryFunciones.ExecSQL;
+
+    DS.DataSet.Next;
+  end;
+  Grid.Refresh;
+end;
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.RecalcularCuotasDesde(ModifiedRow: Integer);
+var
+  total, acumulado, restante: Double;
+  recIndex: Integer;
+begin
+  if not DS.DataSet.Active then Exit;
+
+  // Obtenemos el total (MontoNeto) del primer registro (se supone que es el mismo en todos)
+  DS.DataSet.First;
+  total := DS.DataSet.FieldByName('MontoNeto').AsFloat;
+
+  // Acumulamos los montos de las cuotas anteriores a la fila modificada
+  acumulado := 0;
+  recIndex := 1;
+  DS.DataSet.First;
+  while (not DS.DataSet.Eof) and (recIndex < ModifiedRow) do
+  begin
+    acumulado := acumulado + DS.DataSet.FieldByName('Monto').AsFloat;
+    Inc(recIndex);
+    DS.DataSet.Next;
+  end;
+
+  // La deuda restante es el total menos lo acumulado
+  restante := total - acumulado;
+
+  // Posicionamos el dataset en el registro modificado
+  DS.DataSet.First;
+  recIndex := 1;
+  while (not DS.DataSet.Eof) and (recIndex < ModifiedRow) do
+  begin
+    Inc(recIndex);
+    DS.DataSet.Next;
+  end;
+
+  // Recorremos desde la fila modificada hasta el final para recalcular el saldo
+  while not DS.DataSet.Eof do
+  begin
+    DS.DataSet.Edit;
+    // Si el Monto de la cuota es menor o igual al saldo restante
+    if DS.DataSet.FieldByName('Monto').AsFloat <= restante then
+    begin
+      DS.DataSet.FieldByName('Saldo').AsFloat :=
+        restante - DS.DataSet.FieldByName('Monto').AsFloat;
+      restante := restante - DS.DataSet.FieldByName('Monto').AsFloat;
+    end
+    else
+    begin
+      // Si la cuota es mayor que el saldo restante,
+      // ajustamos el valor de la cuota para que sea igual al saldo restante
+      DS.DataSet.FieldByName('Monto').AsFloat := restante;
+      DS.DataSet.FieldByName('Saldo').AsFloat := 0;
+      restante := 0;
+    end;
+    DS.DataSet.Post;
+    Inc(recIndex);
+    DS.DataSet.Next;
+  end;
+
+  SincronizarArregloConDataset;
+
+  Grid.Refresh;
+end;
+
 //------------------------------------------------------------------------------
 procedure TfrmPrincipal.btnCalcularPagosClick(Sender: TObject);
 var
@@ -922,6 +1053,31 @@ begin
   QueryGiros.Parameters.ParamByName('Tipo').Value := lstTipoCredito.Text;
   QueryGiros.Parameters.ParamByName('Numero').Value := iNumero;
   QueryGiros.ExecSQL;
+  {
+  for I := 0 to Length(aGiros)-1 do
+  Begin
+    //aGiros[I].Rif ;
+    QueryGiros.Parameters.ParamByName('FechaV').DataType := ftDate;
+    QueryGiros.Parameters.ParamByName('FechaV').Value :=  aGiros[I].FechaCuota;
+    QueryGiros.Parameters.ParamByName('NumeroD').Value := aGiros[I].NumeroD + IntToStr(Length(aGiros));
+    QueryGiros.Parameters.ParamByName('NumeroF').Value := aGiros[I].NumeroFactura ;
+    QueryGiros.Parameters.ParamByName('Monto').Value := aGiros[I].Monto ;
+    QueryGiros.Parameters.ParamByName('Saldo').Value := aGiros[I].Monto ;
+    QueryGiros.Parameters.ParamByName('MontoNeto').Value := aGiros[I].Saldo ;
+    QueryGiros.Parameters.ParamByName('TipoCXC').Value := aGiros[I].TipoCXC ;
+    QueryGiros.Parameters.ParamByName('CodEsta').Value := aGiros[I].CodEsta ;
+    QueryGiros.Parameters.ParamByName('CodUsua').Value := aGiros[I].CodUsua ;
+    QueryGiros.Parameters.ParamByName('FechaI').Value :=  Now;
+    QueryGiros.Parameters.ParamByName('FechaE').Value :=  Now;
+    QueryGiros.Parameters.ParamByName('FechaT').Value :=  Now;
+    QueryGiros.Parameters.ParamByName('FechaR').Value :=  Now;
+    QueryGiros.Parameters.ParamByName('Notas1').Value :=  aGiros[I].NumeroFactura;
+    QueryGiros.Parameters.ParamByName('Notas2').Value :=  IntToStr(Length(aGiros));
+    QueryGiros.Parameters.ParamByName('Notas3').Value :=  aGiros[I].MontoNeto ;
+    QueryGiros.Parameters.ParamByName('CodOper').Value := aGiros[I].CodOper;
+    QueryGiros.Parameters.ParamByName('Document').Value := aGiros[I].NumeroFactura + ' ' + aGiros[I].NumeroD + IntToStr(Length(aGiros));
+  End;
+  }
 
   for I := 0 to Length(aGiros)-1 do
   Begin
@@ -983,8 +1139,6 @@ begin
   begin
     Abort
   end;
-
-
 
   {
   if (txtRecibo.Text <> EmptyStr) then
@@ -1160,6 +1314,7 @@ begin
     Abort;
 
   Tabla := '##_' + GenerarCadenaAleatoria(6);
+  TablaGeneral := Tabla;
 
   SQL := 'CREATE TABLE ' + Tabla + ' ([Rif] [VARCHAR](60) NOT NULL, ' +
                                      '[Fecha] [DATE] NOT NULL, ' +
@@ -1242,6 +1397,16 @@ begin
   tData.Active := True;
   DS.DataSet := tData;
   Grid.DataSource := DS;
+
+    if Assigned(Grid) and  tData.Active then
+  begin
+    Grid.Options := Grid.Options + [dgEditing];
+    Grid.ReadOnly := False;
+    DS.AutoEdit := True;
+    Grid.Columns
+  end
+  else
+    ShowMessage('El dataset no está activo. Verifica la consulta SQL.');
 
   Grid.FinishLoadingStatus();
 end;
@@ -1604,6 +1769,10 @@ begin
          'SELECT ''Provincial TDC'', ''' + BanProvincialTDC + '''' +
          ' UNION ' +
          'SELECT ''Banesco TDC'', ''' + BanBanescoTDC + '''' +
+         ' UNION ' +
+         'SELECT ''Provincial TDC Bs'', ''' + BanProvinTDC_Bs + '''' +
+         ' UNION ' +
+         'SELECT ''Mercantil (EXCEL)'', ''' + BanMercantilXLS + '''' +
          ' ORDER BY 1 '  ;
   QueryBancos.Close;
   QueryBancos.SQL.Clear;
@@ -1656,9 +1825,23 @@ begin
   QueryFunciones.SQL.Clear;
   QueryFunciones.SQL.Text := SQL;
   QueryFunciones.ExecSQL;
+
+  SQL := 'UPDATE dbo.MOV_Particion SET Cliente = '+ QuotedStr(txtClientePago.Text) + ', ' +
+         'Nombre = ' + QuotedStr(txtNombreClientePago.Text)  + ', ' +
+         'Tasa = ' + QuotedStr(NumeroASQL(txtTasa.Text)) +
+         'WHERE Referencia = ' + Referencia + ' AND CONVERT(CHAR,Fecha,112) = CONVERT(CHAR,' + Fecha + ',112)' +
+         'AND (Cliente IS NULL) AND CodigoBanco = ' + QuotedStr(Banco);
+  QueryFunciones.SQL.Clear;
+  QueryFunciones.SQL.Text := SQL;
+  QueryFunciones.ExecSQL;
   //ShowMessage('Registro marcado con exito');
 
 end;
+procedure TfrmPrincipal.PageControl1Change(Sender: TObject);
+begin
+
+end;
+
 //------------------------------------------------------------------------------
 function TfrmPrincipal.fxUbicarCodBanco(Codigo: string): String;
 var
@@ -1672,6 +1855,72 @@ begin
   QueryFunciones.Open;
   Result := VarToStr(QueryFunciones.FieldByName('CodBanc').Value);
   QueryFunciones.Close;
+end;
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.GridColumns4UpdateData(Sender: TObject;
+  var Text: string; var Value: Variant; var UseText, Handled: Boolean);
+var
+  NuevoMonto: Double;
+  ModifiedRow: Integer;
+begin
+  // Valor nuevo ingresado en la celda (por ejemplo, 500)
+  NuevoMonto := Value;
+
+  // Forzamos el post del registro editado, si estuviera en estado dsEdit o dsInsert
+  if DS.DataSet.State in [dsEdit, dsInsert] then
+    DS.DataSet.Post;
+
+  // Actualizamos el campo "Monto" del registro actual en la base de datos
+  // (Si es necesario, podrías actualizar mediante una sentencia SQL similar a lo que estamos haciendo en el recálculo)
+  DS.DataSet.Edit;
+  DS.DataSet.FieldByName('Monto').AsFloat := NuevoMonto;
+  DS.DataSet.Post;
+
+  // Obtenemos el número de registro actual (suponiendo que RecNo es fiable)
+  ModifiedRow := DS.DataSet.RecNo;
+
+  // Llamamos al procedimiento que recalcula los saldos a partir del registro modificado
+  RecalcularCuotasDesde(ModifiedRow);
+
+  Handled := True;
+end;
+//------------------------------------------------------------------------------
+procedure TfrmPrincipal.SincronizarArregloConDataset;
+var
+  i: Integer;
+  sFecha: string;
+begin
+  SetLength(aGiros, DS.DataSet.RecordCount);
+  DS.DataSet.First;
+  i := 0;
+  while not DS.DataSet.Eof do
+  begin
+    aGiros[i].Rif := DS.DataSet.FieldByName('Rif').AsString;
+    sFecha := DS.DataSet.FieldByName('Fecha').AsString;
+    // Convertimos la cadena ISO a TDateTime usando la función auxiliar
+    aGiros[i].FechaCuota := ISOStringToDate(sFecha);
+    aGiros[i].NumeroD := DS.DataSet.FieldByName('NumeroD').AsString;
+    aGiros[i].NumeroFactura := DS.DataSet.FieldByName('NumeroFactura').AsString;
+    // Asignamos el valor de CodOper desde el tEdit txtCodOper
+    aGiros[i].CodOper := txtCodOper.Text;
+    aGiros[i].Monto := DS.DataSet.FieldByName('Monto').AsFloat;
+    aGiros[i].Saldo := DS.DataSet.FieldByName('Saldo').AsFloat;
+    aGiros[i].MontoNeto := DS.DataSet.FieldByName('MontoNeto').AsFloat;
+    Inc(i);
+    DS.DataSet.Next;
+  end;
+end;
+
+//------------------------------------------------------------------------------
+function TfrmPrincipal.ISOStringToDate(const ADateStr: string): TDateTime;
+var
+  FS: TFormatSettings;
+begin
+  // Se crea un TFormatSettings específico para el formato ISO
+  FS := TFormatSettings.Create;
+  FS.DateSeparator := '-';
+  FS.ShortDateFormat := 'yyyy-mm-dd';
+  Result := StrToDate(ADateStr, FS); // Se convierte la cadena usando el formato definido
 end;
 //------------------------------------------------------------------------------
 

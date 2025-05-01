@@ -111,6 +111,7 @@ begin
   tReporte.ConnectionString := strConexionPrincipal;
   tReporte.TableName := 'VW_GIROS';
   tReporte.Active := True;
+  tReporte.Sort := 'Vencimiento ASC';
   tReporte.Filter := 'ID = ' + IntToStr(ID);
   tReporte.Filtered := True;
 

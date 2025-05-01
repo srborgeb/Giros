@@ -211,7 +211,7 @@ end;
 procedure TfrmReportePagos.txtReciboExit(Sender: TObject);
 begin
   txtRecibo.Text := StringReplace(txtRecibo.Text,SeparadorDecimal,'',[rfReplaceAll]);
-  txtRecibo.Text := Derecha('000000'+txtRecibo.Text,6);
+ // txtRecibo.Text := Derecha('00000000000000000000'+txtRecibo.Text,20);
 end;
 //------------------------------------------------------------------------------
 procedure TfrmReportePagos.txtReciboKeyPress(Sender: TObject; var Key: Char);
