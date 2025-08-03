@@ -154,7 +154,7 @@ object frmReportePagos: TfrmReportePagos
     PrintOptions.Printer = 'Default'
     PrintOptions.PrintOnSheet = 0
     ReportOptions.CreateDate = 45049.804967997700000000
-    ReportOptions.LastChange = 45596.477134074080000000
+    ReportOptions.LastChange = 45872.575083275460000000
     ScriptLanguage = 'PascalScript'
     ScriptText.Strings = (
       'begin'
@@ -537,7 +537,7 @@ object frmReportePagos: TfrmReportePagos
         end
         object frxDBDataset1Recibo: TfrxMemoView
           Left = 79.370130000000000000
-          Width = 79.370130000000000000
+          Width = 97.703463330000000000
           Height = 18.897650000000000000
           DataField = 'Recibo'
           DataSet = frDataset
@@ -592,7 +592,7 @@ object frmReportePagos: TfrmReportePagos
         end
         object frxDBDataset1NombreBanco: TfrxMemoView
           Left = 185.196970000000000000
-          Width = 204.094620000000000000
+          Width = 220.761286670000000000
           Height = 18.897650000000000000
           DataField = 'NombreBanco'
           DataSet = frDataset
@@ -715,7 +715,7 @@ object frmReportePagos: TfrmReportePagos
     PrintOptions.Printer = 'Default'
     PrintOptions.PrintOnSheet = 0
     ReportOptions.CreateDate = 45049.804967997700000000
-    ReportOptions.LastChange = 45596.476686655090000000
+    ReportOptions.LastChange = 45872.577257708330000000
     ScriptLanguage = 'PascalScript'
     ScriptText.Strings = (
       'begin'
@@ -995,7 +995,7 @@ object frmReportePagos: TfrmReportePagos
         end
         object frxDBDataset1Recibo: TfrxMemoView
           Left = 79.370130000000000000
-          Width = 79.370130000000000000
+          Width = 97.703463330000000000
           Height = 18.897650000000000000
           DataField = 'Recibo'
           DataSet = frDataset
@@ -1050,7 +1050,7 @@ object frmReportePagos: TfrmReportePagos
         end
         object frxDBDataset1NombreBanco: TfrxMemoView
           Left = 185.196970000000000000
-          Width = 204.094620000000000000
+          Width = 224.927953330000000000
           Height = 18.897650000000000000
           DataField = 'NombreBanco'
           DataSet = frDataset

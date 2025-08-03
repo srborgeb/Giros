@@ -601,10 +601,11 @@ begin
     Grid.Options := Grid.Options + [dgEditing];
     Grid.ReadOnly := False;
     DS.AutoEdit := True;
-  end
+  end;
+  {
   else
     ShowMessage('El dataset no está activo. Verifica la consulta SQL.');
-
+   }
 
 
   GridDeudas.AutoFitColWidths := True;

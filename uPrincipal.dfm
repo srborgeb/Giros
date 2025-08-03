@@ -23,7 +23,7 @@ object frmPrincipal: TfrmPrincipal
     Top = 8
     Width = 978
     Height = 636
-    ActivePage = TabSheet2
+    ActivePage = TabSheet1
     TabOrder = 0
     OnChange = PageControl1Change
     object TabSheet1: TTabSheet
